@@ -1,14 +1,28 @@
 /**
  * TRADE QUEST: Misi Menjelajahi Dunia Perdagangan
  * Logika Utama JavaScript Murni (Vanilla JS)
+ * Terintegrasi dengan Bank Soal Eksternal (questions.js)
  * Fitur: SPA Routing, State & LocalStorage, Web Audio API,
- * 3 Modul + Mini Quiz, Trade Lab (4 Skenario Simulasi),
- * 4 Challenge Games, Final Mission (15 Soal + Pembahasan),
- * Sistem Gamifikasi (Level, XP, 10 Badges).
+ * 3 Modul + Mini Quiz, Trade Lab (4 Skenario Simulasi Menteri),
+ * 4 Challenge Games Dinamis, Final Mission (Evaluasi Terstandar),
+ * Sistem Gamifikasi Terpadu (Level, XP, 10 Badges).
  */
 
 // ==========================================================================
-// 1. STATE & STORAGE MANAGEMENT
+// 1. DATA PERTANYAAN & SOAL (DIMUAT DARI questions.js DENGAN FALLBACK AMAN)
+// ==========================================================================
+const questSource = (typeof window !== 'undefined' && window.TRADE_QUEST_DATA) ? window.TRADE_QUEST_DATA : {};
+
+const miniQuizData = questSource.miniQuizData || {};
+const tradeLabScenarios = questSource.tradeLabScenarios || {};
+const game1Questions = questSource.game1Questions || [];
+const tradeMatchingData = questSource.tradeMatchingData || [];
+const tfData = questSource.tfData || [];
+const mysteryBoxesData = questSource.mysteryBoxesData || [];
+const finalExamQuestions = questSource.finalExamQuestions || [];
+
+// ==========================================================================
+// 2. STATE & STORAGE MANAGEMENT
 // ==========================================================================
 const STORAGE_KEY = 'trade_quest_data_v1';
 
@@ -34,36 +48,35 @@ const defaultState = {
     tf: false,
     mystery: false
   },
-  mysteryBoxesOpened: [false, false, false, false, false, false],
-  bestScores: {
-    tebak: 0,
-    matchSeconds: null,
-    tf: 0
-  },
+  mysteryBoxesOpened: [],
   finalExamScore: null,
   soundEnabled: true
 };
 
 let appState = { ...defaultState };
 
+function ensureMysteryBoxesState() {
+  const count = (mysteryBoxesData && mysteryBoxesData.length) ? mysteryBoxesData.length : 8;
+  if (!Array.isArray(appState.mysteryBoxesOpened)) {
+    appState.mysteryBoxesOpened = new Array(count).fill(false);
+  } else if (appState.mysteryBoxesOpened.length < count) {
+    while (appState.mysteryBoxesOpened.length < count) {
+      appState.mysteryBoxesOpened.push(false);
+    }
+  }
+}
+
 function loadState() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
-      const parsed = JSON.parse(saved);
-      appState = Object.assign({}, defaultState, parsed);
-      appState.bestScores = Object.assign({}, defaultState.bestScores, parsed.bestScores || {});
-      appState.modulesDone = Object.assign({}, defaultState.modulesDone, parsed.modulesDone || {});
-      appState.labDone = Object.assign({}, defaultState.labDone, parsed.labDone || {});
-      appState.gamesPlayed = Object.assign({}, defaultState.gamesPlayed, parsed.gamesPlayed || {});
-      if (!Array.isArray(appState.mysteryBoxesOpened) || appState.mysteryBoxesOpened.length !== 6) {
-        appState.mysteryBoxesOpened = [false, false, false, false, false, false];
-      }
+      appState = Object.assign({}, defaultState, JSON.parse(saved));
     }
   } catch (err) {
     console.error('Gagal memuat state dari localStorage', err);
     appState = { ...defaultState };
   }
+  ensureMysteryBoxesState();
   updateUI();
 }
 
@@ -76,13 +89,27 @@ function saveState() {
 }
 
 function resetAllProgress() {
-  if (typeof stopTFAbstractTimer === 'function') stopTFAbstractTimer();
-  if (typeof stopMatchTimer === 'function') stopMatchTimer();
   appState = JSON.parse(JSON.stringify(defaultState));
+  ensureMysteryBoxesState();
   saveState();
-  if (typeof renderMysteryBoxesGrid === 'function') renderMysteryBoxesGrid();
   updateUI();
   closeModal('resetModal');
+
+  // Reset semua tampilan game ke posisi awal
+  resetGame1();
+  initTradeMatchingGame();
+  resetTF();
+  renderMysteryBoxesGrid();
+  selectLabScenario('scen1');
+
+  // Reset tampilan Final Mission ke pengantar
+  const introSec = document.getElementById('examIntroSection');
+  const activeCard = document.getElementById('examActiveCard');
+  const resCard = document.getElementById('examResultsCard');
+  if (introSec) introSec.style.display = 'block';
+  if (activeCard) activeCard.style.display = 'none';
+  if (resCard) resCard.classList.remove('show');
+
   showToast('Seluruh progres belajar berhasil direset!', '🔄');
   navigateTo('home');
 }
@@ -90,7 +117,6 @@ function resetAllProgress() {
 // Tambah XP dengan proteksi anti-exploit
 function awardXP(amount, activityId, activityName) {
   if (activityId && appState.completedActivities.includes(activityId)) {
-    // Sudah pernah diklaim sebelumnya
     return false;
   }
 
@@ -109,7 +135,7 @@ function awardXP(amount, activityId, activityName) {
   return true;
 }
 
-// Level Ranks (5 Peringkat)
+// Konfigurasi Level & Pangkat
 const LEVEL_THRESHOLDS = [
   { level: 1, name: 'Calon Pedagang', minXP: 0, maxXP: 250, emblem: '🌱' },
   { level: 2, name: 'Nahkoda Niaga', minXP: 251, maxXP: 600, emblem: '⚓' },
@@ -135,7 +161,7 @@ function checkLevelUp() {
   }
 }
 
-// 10 Badges Gamifikasi
+// Konfigurasi 10 Badge Prestasi
 const BADGES_CONFIG = [
   {
     id: 'badge_bronze',
@@ -196,9 +222,14 @@ const BADGES_CONFIG = [
   {
     id: 'badge_mystery',
     name: 'Penjelajah Misteri',
-    desc: 'Membuka dan menjawab seluruh 6 Mystery Box.',
+    desc: 'Membuka dan menjawab seluruh Kotak Misteri Devisa.',
     icon: '🎁',
-    check: () => appState.mysteryBoxesOpened.every(box => box === true)
+    check: () => {
+      const total = mysteryBoxesData.length;
+      return appState.mysteryBoxesOpened &&
+             appState.mysteryBoxesOpened.length >= total &&
+             appState.mysteryBoxesOpened.slice(0, total).every(Boolean);
+    }
   },
   {
     id: 'badge_challenge_champ',
@@ -277,7 +308,7 @@ function updateUI() {
   }
 
   // Update Module Complete Buttons
-  ['mod1', 'mod2', 'mod3'].forEach((mKey, idx) => {
+  ['mod1', 'mod2', 'mod3'].forEach((mKey) => {
     const btn = document.getElementById(`btnComplete-${mKey}`);
     const tabBadge = document.getElementById(`tabBadge-${mKey}`);
     if (appState.modulesDone[mKey]) {
@@ -306,7 +337,7 @@ function updateUI() {
 
   if (achLevelName) achLevelName.innerText = `Level ${appState.level}: ${lvlInfo.name}`;
   if (achLevelEmblem) achLevelEmblem.innerText = lvlInfo.emblem;
-  if (achLevelSub) achLevelSub.innerText = `Kumpulkan XP dengan menyelesaikan modul, simulasi lab, dan game!`;
+  if (achLevelSub) achLevelSub.innerText = 'Kumpulkan XP dengan menyelesaikan modul, simulasi lab, dan game!';
 
   if (achLevelXpBar && achLevelXpCur && achLevelXpMax) {
     const nextLvl = LEVEL_THRESHOLDS.find(l => l.level === appState.level + 1);
@@ -317,42 +348,8 @@ function updateUI() {
     achLevelXpBar.style.width = `${lvlPct}%`;
   }
 
-  // Render 10 Badges in Achievement Page
+  // Render Badges in Achievement Page
   renderBadgesGrid();
-
-  // Update Formative & Summative Summary on Achievement Page
-  const modDoneCount = Object.values(appState.modulesDone).filter(Boolean).length;
-  const labDoneCount = Object.values(appState.labDone).filter(Boolean).length;
-  const gameDoneCount = Object.values(appState.gamesPlayed).filter(Boolean).length;
-  const achFormEl = document.getElementById('achFormatifSummary');
-  if (achFormEl) {
-    achFormEl.innerText = `Modul: ${modDoneCount}/3 • Simulasi Lab: ${labDoneCount}/4 • Game Selesai: ${gameDoneCount}/4`;
-  }
-  const achSumEl = document.getElementById('achSumatifSummary');
-  if (achSumEl) {
-    if (appState.finalExamScore !== null) {
-      const status = appState.finalExamScore >= 70 ? 'Tuntas ✓' : 'Belum Tuntas (KKTP 70)';
-      achSumEl.innerText = `Nilai Akhir: ${appState.finalExamScore} / 100 — ${status}`;
-    } else {
-      achSumEl.innerText = 'Belum dikerjakan — Target KKTP: ≥ 70';
-    }
-  }
-
-  // Update Challenge Zone Record Chips
-  const bestTebakEl = document.getElementById('bestScoreTebak');
-  if (bestTebakEl) bestTebakEl.innerText = `${appState.bestScores?.tebak || 0} Poin`;
-  const bestMatchEl = document.getElementById('bestTimeMatch');
-  if (bestMatchEl) {
-    const secs = appState.bestScores?.matchSeconds;
-    bestMatchEl.innerText = secs !== null && secs !== undefined ? `${secs} detik` : '-- detik';
-  }
-  const bestTFEl = document.getElementById('bestScoreTF');
-  if (bestTFEl) bestTFEl.innerText = `${appState.bestScores?.tf || 0} Poin`;
-  const bestMysteryEl = document.getElementById('bestMysteryCount');
-  if (bestMysteryEl) {
-    const openedCnt = appState.mysteryBoxesOpened.filter(Boolean).length;
-    bestMysteryEl.innerText = `${openedCnt} / 6 Peti`;
-  }
 }
 
 function renderBadgesGrid() {
@@ -377,7 +374,7 @@ function renderBadgesGrid() {
 }
 
 // ==========================================================================
-// 2. WEB AUDIO API SYNTHESIZER (Tanpa File Eksternal)
+// 3. WEB AUDIO API SYNTHESIZER (Tanpa File Eksternal)
 // ==========================================================================
 let audioContext = null;
 
@@ -386,16 +383,6 @@ function initAudio() {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (AudioCtx) audioContext = new AudioCtx();
   }
-}
-
-function toggleSound() {
-  appState.soundEnabled = !appState.soundEnabled;
-  saveState();
-  const icon = document.getElementById('soundIcon');
-  if (icon) {
-    icon.innerText = appState.soundEnabled ? '🔊' : '🔇';
-  }
-  showToast(appState.soundEnabled ? 'Suara Diaktifkan' : 'Suara Dimatikan', '🔔');
 }
 
 function playSound(type) {
@@ -452,8 +439,18 @@ function playSound(type) {
   }
 }
 
+function toggleSound() {
+  appState.soundEnabled = !appState.soundEnabled;
+  saveState();
+  const icon = document.getElementById('soundIcon');
+  if (icon) {
+    icon.innerText = appState.soundEnabled ? '🔊' : '🔇';
+  }
+  showToast(appState.soundEnabled ? 'Suara Diaktifkan' : 'Suara Dimatikan', '🔔');
+}
+
 // ==========================================================================
-// 3. SPA ROUTING & NAVIGATION
+// 4. SPA ROUTING & NAVIGATION
 // ==========================================================================
 const ALL_VIEWS = ['home', 'explore', 'tradelab', 'challenge', 'finalmission', 'achievement', 'profile'];
 
@@ -479,82 +476,44 @@ function navigateTo(viewId) {
   if (targetNav) targetNav.classList.add('active');
   if (targetMob) targetMob.classList.add('active');
 
-  // Close mobile drawer if open
+  // Tutup mobile drawer jika sedang terbuka
   const mobileNav = document.getElementById('mobileNavDrawer');
+  const mobileBackdrop = document.getElementById('mobileNavBackdrop');
   if (mobileNav) mobileNav.classList.remove('open');
-
-  // Pause active game timers when leaving Challenge Zone
-  if (viewId !== 'challenge') {
-    if (typeof stopTFAbstractTimer === 'function') stopTFAbstractTimer();
-    if (typeof stopMatchTimer === 'function') stopMatchTimer();
-  }
+  if (mobileBackdrop) mobileBackdrop.classList.remove('show');
 
   window.scrollTo({ top: 0, behavior: 'smooth' });
   updateUI();
 }
 
-// Smooth scroll helper for sections inside Home view
-function scrollToHomeSection(sectionId) {
-  const el = document.getElementById(sectionId);
-  if (el) {
-    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-}
-
-// Fallback chain for official Undiksha Logo (Online primary -> Online secondary -> Offline SVG emblem)
-function handleUndikshaLogoError(img) {
-  const step = img.getAttribute('data-fallback-step') || '0';
-  if (step === '0') {
-    img.setAttribute('data-fallback-step', '1');
-    img.src = 'https://jdih.undiksha.ac.id/img/undikshaLogo.png';
-  } else {
-    img.onerror = null;
-    const svgCrest = encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
-        <polygon points="60,6 112,42 92,108 28,108 8,42" fill="#0d233e" stroke="#f59e0b" stroke-width="5"/>
-        <circle cx="60" cy="56" r="24" fill="#2563eb" stroke="#fbbf24" stroke-width="3"/>
-        <path d="M46 62 C46 46, 74 46, 74 62 L68 70 L52 70 Z" fill="#fef3c7"/>
-        <rect x="40" y="76" width="40" height="10" rx="3" fill="#f59e0b"/>
-        <text x="60" y="99" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="11" font-weight="bold">UNDIKSHA</text>
-      </svg>`
-    );
-    img.src = `data:image/svg+xml;charset=utf-8,${svgCrest}`;
-  }
-}
-
-// Confetti Burst Helper (No External Libraries)
-function spawnConfetti(count = 42) {
-  const container = document.getElementById('confettiContainer');
-  if (!container) return;
-  const colors = ['#f59e0b', '#fbbf24', '#2563eb', '#38bdf8', '#10b981', '#ef4444', '#ffffff'];
-  for (let i = 0; i < count; i++) {
-    const piece = document.createElement('span');
-    piece.className = 'confetti-piece';
-    piece.style.left = `${Math.random() * 100}%`;
-    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
-    piece.style.animationDelay = `${Math.random() * 0.45}s`;
-    piece.style.animationDuration = `${1.9 + Math.random() * 1.1}s`;
-    piece.style.transform = `rotate(${Math.random() * 360}deg)`;
-    container.appendChild(piece);
-    setTimeout(() => piece.remove(), 3200);
-  }
-}
-
 function toggleMobileNav() {
+  playSound('click');
   const mobileNav = document.getElementById('mobileNavDrawer');
-  if (mobileNav) mobileNav.classList.toggle('open');
+  const mobileBackdrop = document.getElementById('mobileNavBackdrop');
+  if (mobileNav) {
+    const isOpen = mobileNav.classList.toggle('open');
+    if (mobileBackdrop) {
+      if (isOpen) mobileBackdrop.classList.add('show');
+      else mobileBackdrop.classList.remove('show');
+    }
+  }
 }
 
 // ==========================================================================
-// 4. TOAST & MODAL HELPERS
+// 5. TOAST & MODAL HELPERS
 // ==========================================================================
 let toastTimeout = null;
 
 function showToast(message, icon = '✨') {
-  const toast = document.getElementById('globalToast');
-  if (!toast) return;
+  const toast = document.getElementById('toastNotification');
+  const toastText = document.getElementById('toastMessage');
+  const toastIcon = document.getElementById('toastIcon');
 
-  toast.innerHTML = `<span style="font-size: 1.2rem;">${icon}</span> <span>${message}</span>`;
+  if (!toast || !toastText) return;
+
+  if (toastIcon) toastIcon.innerText = icon;
+  toastText.innerText = message;
+
   toast.classList.add('show');
 
   if (toastTimeout) clearTimeout(toastTimeout);
@@ -565,18 +524,18 @@ function showToast(message, icon = '✨') {
 
 function openModal(modalId) {
   playSound('click');
-  const el = document.getElementById(modalId);
-  if (el) el.classList.add('show');
+  const modal = document.getElementById(modalId);
+  if (modal) modal.classList.add('show');
 }
 
 function closeModal(modalId) {
   playSound('click');
-  const el = document.getElementById(modalId);
-  if (el) el.classList.remove('show');
+  const modal = document.getElementById(modalId);
+  if (modal) modal.classList.remove('show');
 }
 
 // ==========================================================================
-// 5. EXPLORE VIEW (3 Modul Pembelajaran & Mini Quiz)
+// 6. EXPLORE VIEW (3 Modul Pembelajaran & Mini Quiz)
 // ==========================================================================
 function switchModuleTab(modKey) {
   playSound('click');
@@ -610,40 +569,6 @@ function completeModule(modKey) {
   updateUI();
 }
 
-// Mini Quiz Data inside Modules
-const miniQuizData = {
-  q_mod1: {
-    question: 'Mengapa negara Indonesia tetap melakukan impor gandum dari luar negeri meskipun merupakan negara agraris?',
-    options: [
-      { text: 'A. Karena selera masyarakat Indonesia hanya menyukai produk luar negeri', correct: false },
-      { text: 'B. Karena iklim tropis Indonesia tidak cocok secara komparatif untuk budidaya gandum massal', correct: true },
-      { text: 'C. Karena biaya impor gandum selalu lebih mahal dari beras', correct: false },
-      { text: 'D. Karena peraturan internasional mewajibkan setiap negara mengimpor gandum', correct: false }
-    ],
-    explanation: 'Benar! Faktor kondisi geografis dan iklim membuat Indonesia tidak efisien membudidayakan gandum dibanding negara empat musim. Indonesia fokus memproduksi kelapa sawit dan rempah (keunggulan komparatif).'
-  },
-  q_mod2: {
-    question: 'Strategi pemerintah Indonesia yang melarang ekspor bijih nikel mentah (raw nickel) ke luar negeri dan mewajibkan smelter di dalam negeri merupakan contoh dari...',
-    options: [
-      { text: 'A. Praktik politik dumping', correct: false },
-      { text: 'B. Kebijakan larangan ekspor untuk hilirisasi industri bernilai tambah', correct: true },
-      { text: 'C. Kebijakan kuota impor bebas', correct: false },
-      { text: 'D. Kebijakan subsidi ekspor barang mentah', correct: false }
-    ],
-    explanation: 'Tepat sekali! Larangan ekspor bijih mentah dilakukan agar nikel diolah menjadi feronikel dan baterai di dalam negeri (hilirisasi), meningkatkan devisa dan membuka lapangan kerja.'
-  },
-  q_mod3: {
-    question: 'Siapakah pihak yang paling diuntungkan ketika pemerintah menetapkan tarif bea masuk yang tinggi atas produk pakaian jadi (tekstil) impor?',
-    options: [
-      { text: 'A. Produsen tekstil dan konveksi dalam negeri', correct: true },
-      { text: 'B. Konsumen yang mencari pakaian impor murah', correct: false },
-      { text: 'C. Eksportir asing dari negara mitra', correct: false },
-      { text: 'D. Perusahaan jasa ekspedisi luar negeri', correct: false }
-    ],
-    explanation: 'Tepat! Tarif bea masuk membuat harga pakaian impor naik, sehingga produk konveksi produsen lokal menjadi lebih kompetitif dan diminati di pasar domestik.'
-  }
-};
-
 function answerMiniQuiz(quizKey, optIndex, btnElement) {
   const quiz = miniQuizData[quizKey];
   if (!quiz) return;
@@ -652,7 +577,7 @@ function answerMiniQuiz(quizKey, optIndex, btnElement) {
   const buttons = parent.querySelectorAll('.mini-opt-btn');
   const feedbackEl = document.getElementById(`feedback-${quizKey}`);
 
-  // Disable buttons
+  // Matikan tombol agar tidak di-spam
   buttons.forEach(b => b.disabled = true);
 
   const isCorrect = quiz.options[optIndex].correct;
@@ -676,191 +601,8 @@ function answerMiniQuiz(quizKey, optIndex, btnElement) {
 }
 
 // ==========================================================================
-// 6. TRADE LAB (Simulasi Kebijakan Menteri Perdagangan Indonesia)
+// 7. TRADE LAB (Simulasi Kebijakan Menteri Perdagangan Indonesia)
 // ==========================================================================
-const tradeLabScenarios = {
-  scen1: {
-    id: 'scen1',
-    title: 'Skenario 1: Produk Lokal Terdesak Impor Murah',
-    icon: '👔',
-    tag: 'Kasus Tekstil & Pakaian Jadi',
-    desc: 'Pasar domestik dibanjiri pakaian jadi impor dengan harga sangat murah dari negara tetangga. Ribuan pelaku UMKM konveksi lokal di Bandung dan Solo mengalami penurunan penjualan drastis hingga terancam gulung tikar. Apa langkah Anda sebagai Menteri Perdagangan?',
-    choices: [
-      {
-        id: 'A',
-        name: 'Menaikkan Tarif Bea Masuk Pakaian Impor sebesar 25%',
-        desc: 'Mengenakan pajak impor tambahan agar harga pakaian impor di pasaran menjadi lebih mahal.',
-        meters: { produsen: 85, konsumen: 60, ketersediaan: 80, devisa: 88 },
-        status: 'optimal',
-        statusLabel: 'Kebijakan Proteksi Terukur',
-        consequence: 'Produsen tekstil lokal terlindungi karena harga produk impor naik. Kas negara mendapat tambahan penerimaan bea masuk. Konsumen mengalami sedikit kenaikan harga pakaian impor, namun pasar tetap seimbang.'
-      },
-      {
-        id: 'B',
-        name: 'Menerapkan Kuota Impor Ketat Maksimal 50.000 Ton/Tahun',
-        desc: 'Membatasi kuantitas fisik pakaian jadi yang boleh masuk ke dalam negeri.',
-        meters: { produsen: 90, konsumen: 45, ketersediaan: 55, devisa: 65 },
-        status: 'moderate',
-        statusLabel: 'Protektif Ketat - Waspada Kelangkaan',
-        consequence: 'UMKM lokal sangat terlindungi. Namun, pembatasan ketat memicu risiko lonjakan harga di tingkat konsumen serta potensi penyelundupan ilegal (<strong>black market</strong>).'
-      },
-      {
-        id: 'C',
-        name: 'Bebaskan Impor Penuh Tanpa Tarif (Free Market)',
-        desc: 'Membiarkan persaingan pasar bebas sepenuhnya demi menekan harga serendah mungkin.',
-        meters: { produsen: 20, konsumen: 95, ketersediaan: 95, devisa: 30 },
-        status: 'risky',
-        statusLabel: 'Krisis Industri Lokal',
-        consequence: 'Konsumen menikmati pakaian super murah. Akan tetapi, pabrik dan UMKM garmen lokal gulung tikar massal, menimbulkan PHK puluhan ribu buruh dan neraca dagang defisit!'
-      },
-      {
-        id: 'D',
-        name: 'Beri Subsidi Mesin & Pelatihan Desain bagi UMKM Tekstil',
-        desc: 'Fokus memperkuat daya saing efisiensi dan kualitas produsen dalam negeri.',
-        meters: { produsen: 90, konsumen: 80, ketersediaan: 85, devisa: 75 },
-        status: 'optimal',
-        statusLabel: 'Strategi Daya Saing Jangka Panjang',
-        consequence: 'Sangat efektif dalam jangka panjang! Efisiensi dan mutu produk lokal meningkat tanpa menekan daya beli konsumen, meskipun membutuhkan anggaran subsidi dari kas negara.'
-      }
-    ]
-  },
-  scen2: {
-    id: 'scen2',
-    title: 'Skenario 2: Kebutuhan Barang Pokok Meningkat',
-    icon: '🌾',
-    tag: 'Kasus Pasokan Beras & Pangan',
-    desc: 'Fenomena El Nino ekstrem memicu gagal panen di sejumlah lumbung padi nasional. Menjelang hari raya, stok beras menipis dan harga eceran tertinggi melonjak 30%, memicu keresahan masyarakat. Kebijakan apa yang Anda ambil?',
-    choices: [
-      {
-        id: 'A',
-        name: 'Impor Beras Terukur melalui Perum BULOG untuk Operasi Pasar',
-        desc: 'Mendatangkan cadangan beras pemerintah dari Vietnam/Thailand khusus untuk menstabilkan harga.',
-        meters: { produsen: 70, konsumen: 92, ketersediaan: 95, devisa: 75 },
-        status: 'optimal',
-        statusLabel: 'Stabilisasi Pangan Berhasil',
-        consequence: 'Ketersediaan pangan terjamin aman, harga beras terkendali kembali normal sehingga inflasi pangan dapat diredam. Dilakukan saat panen raya belum tiba agar tidak mematikan harga gabah petani.'
-      },
-      {
-        id: 'B',
-        name: 'Melarang Total Seluruh Impor Beras demi Proteksi Petani',
-        desc: 'Menolak opsi impor apapun dan memaksa hanya mengandalkan stok lokal yang tersisa.',
-        meters: { produsen: 80, konsumen: 20, ketersediaan: 25, devisa: 80 },
-        status: 'risky',
-        statusLabel: 'Bencana Inflasi & Kelangkaan',
-        consequence: 'Petani yang panen menikmati harga tinggi, namun masyarakat luas menderita lonjakan harga ekstrem dan kelangkaan bahan pokok. Rawan memicu gejolak sosial!'
-      },
-      {
-        id: 'C',
-        name: 'Mengenakan Tarif Bea Masuk Sangat Tinggi pada Beras Impor',
-        desc: 'Pajak impor 60% untuk menghalangi beras luar negeri masuk.',
-        meters: { produsen: 75, konsumen: 35, ketersediaan: 40, devisa: 60 },
-        status: 'risky',
-        statusLabel: 'Beban Harga Tambahan',
-        consequence: 'Beras impor yang masuk justru menjadi semakin mahal di toko-toko. Tujuan menstabilkan harga gagal dan konsumen semakin terbebani di masa paceklik.'
-      },
-      {
-        id: 'D',
-        name: 'Bantuan Pangan Beras & Pembebasan Bea Masuk Sementara',
-        desc: 'Menghapus sementara tarif impor bahan pangan pokok selama 3 bulan krisis.',
-        meters: { produsen: 65, konsumen: 90, ketersediaan: 92, devisa: 70 },
-        status: 'optimal',
-        statusLabel: 'Respons Darurat Efektif',
-        consequence: 'Harga cepat meredam dan pasokan masuk lancar. Setelah masa darurat panen lokal pulih, bea masuk dapat diberlakukan kembali untuk melindungi petani.'
-      }
-    ]
-  },
-  scen3: {
-    id: 'scen3',
-    title: 'Skenario 3: Produk Ekspor Sulit Bersaing di Pasar Global',
-    icon: '🪵',
-    tag: 'Kasus Furnitur & Kerajinan UMKM',
-    desc: 'Produk furnitur ukir kayu jati dan rotan khas Indonesia kalah bersaing di pasar Eropa dan Amerika Serikat akibat ongkos logistik kapal yang mahal dan persyaratan sertifikasi lingkungan yang rumit. Apa keputusan Anda?',
-    choices: [
-      {
-        id: 'A',
-        name: 'Beri Subsidi Pengiriman Ekspor & Pendampingan Sertifikasi Ramah Lingkungan',
-        desc: 'Pemerintah membantu sebagian biaya sertifikasi SVLK dan logistik kontainer.',
-        meters: { produsen: 95, konsumen: 80, ketersediaan: 80, devisa: 92 },
-        status: 'optimal',
-        statusLabel: 'Peningkatan Daya Saing Ekspor',
-        consequence: 'Eksportir furnitur Indonesia mampu memenuhi standar sertifikasi hijau Eropa dan harga jual ekspor menjadi lebih kompetitif. Nilai ekspor dan cadangan devisa nasional melonjak!'
-      },
-      {
-        id: 'B',
-        name: 'Menutup Pasar Ekspor dan Mewajibkan Penjualan Domestik Saja',
-        desc: 'Menghentikan pengiriman ke luar negeri dan menjual semua produk di dalam negeri.',
-        meters: { produsen: 30, konsumen: 75, ketersediaan: 90, devisa: 20 },
-        status: 'risky',
-        statusLabel: 'Kehilangan Devisa Berharga',
-        consequence: 'Pasar dalam negeri kelebihan pasokan (<strong>oversupply</strong>), harga furnitur anjlok, pengrajin merugi, dan negara kehilangan potensi devisa ratusan juta dolar.'
-      },
-      {
-        id: 'C',
-        name: 'Menerapkan Pajak Ekspor Tinggi untuk Menekan Produsen',
-        desc: 'Menarik pungutan ekspor tambahan pada komoditas olahan kayu.',
-        meters: { produsen: 25, konsumen: 60, ketersediaan: 80, devisa: 35 },
-        status: 'risky',
-        statusLabel: 'Mematikan Minat Ekspor',
-        consequence: 'Pungutan tambahan membuat harga produk di luar negeri semakin tidak kompetitif. Pembeli luar negeri beralih ke produsen Vietnam dan Malaysia.'
-      },
-      {
-        id: 'D',
-        name: 'Diplomasi Perjanjian Dagang Bilateral (FTA/CEPA) Tarif Nol Persen',
-        desc: 'Negosiasi penurunan tarif bea masuk khusus dengan negara-negara tujuan ekspor.',
-        meters: { produsen: 90, konsumen: 85, ketersediaan: 85, devisa: 94 },
-        status: 'optimal',
-        statusLabel: 'Kemitraan Strategis Global',
-        consequence: 'Perjanjian dagang melenyapkan hambatan tarif di negara tujuan, membuka akses pasar bebas bagi produk ekspor kreatif Indonesia.'
-      }
-    ]
-  },
-  scen4: {
-    id: 'scen4',
-    title: 'Skenario 4: Dugaan Praktik Dumping pada Baja Impor',
-    icon: '🏗️',
-    tag: 'Kasus Industri Baja & Material Nasional',
-    desc: 'Komite Anti Dumping Indonesia (KADI) menemukan bukti kuat bahwa produk baja canai dingin impor dijual di Indonesia dengan harga 35% lebih rendah dibandingkan harga di negara produsen asalnya. Pabrik baja nasional (seperti PT Krakatau Steel) terancam lumpuh. Apa langkah Anda?',
-    choices: [
-      {
-        id: 'A',
-        name: 'Pemberlakuan Bea Masuk Anti-Dumping (BMAD) Berdasarkan Regulasi WTO',
-        desc: 'Mengenakan pungutan khusus setara margin dumping untuk memulihkan harga wajar.',
-        meters: { produsen: 92, konsumen: 75, ketersediaan: 80, devisa: 85 },
-        status: 'optimal',
-        statusLabel: 'Penegakan Hukum Perdagangan yang Sah',
-        consequence: 'Praktik perdagangan tidak sehat (<strong>unfair trade</strong>) berhasil dinetralkan. Industri baja nasional kembali memiliki persaingan yang adil tanpa melanggar traktat perdagangan dunia (WTO).'
-      },
-      {
-        id: 'B',
-        name: 'Membiarkan Praktik Tersebut Berlanjut demi Bahan Bangunan Murah',
-        desc: 'Mendiamkan dugaan dumping agar sektor konstruksi dapat membeli baja murah.',
-        meters: { produsen: 20, konsumen: 85, ketersediaan: 85, devisa: 35 },
-        status: 'risky',
-        statusLabel: 'Ketergantungan Asing Fatal',
-        consequence: 'Pabrik baja dalam negeri bangkrut dan tutup. Setelah produsen lokal mati, negara pengekspor dapat menaikkan harga monopoli sesuka hati, melumpuhkan kedaulatan industri dasar nasional!'
-      },
-      {
-        id: 'C',
-        name: 'Melarang Total Seluruh Barang dari Negara Pengekspor Tanpa Investigasi',
-        desc: 'Tindakan boikot sepihak secara emosional.',
-        meters: { produsen: 60, konsumen: 30, ketersediaan: 40, devisa: 25 },
-        status: 'risky',
-        statusLabel: 'Sengketa Dagang Internasional',
-        consequence: 'Negara mitra melayangkan gugatan ke pengadilan WTO. Indonesia terancam sanksi retaliasi dagang di mana produk ekspor unggulan kita (seperti CPO dan karet) dibalas boikot.'
-      },
-      {
-        id: 'D',
-        name: 'BMAD Terukur Disertai Restrukturisasi Mesin Pabrik Baja Lokal',
-        desc: 'Menerapkan bea anti-dumping sekaligus mendorong modernisasi pabrik dalam negeri.',
-        meters: { produsen: 95, konsumen: 78, ketersediaan: 82, devisa: 88 },
-        status: 'optimal',
-        statusLabel: 'Kemenangan Mutlak Industri Nasional',
-        consequence: 'Kombinasi terbaik! Industri baja dalam negeri terlindung dari serbuan dumping, sekaligus terpacu untuk meningkatkan efisiensi dan daya saing teknologi secara mandiri.'
-      }
-    ]
-  }
-};
-
 let currentLabScenario = 'scen1';
 let selectedPolicyChoice = null;
 
@@ -869,7 +611,6 @@ function selectLabScenario(scenKey) {
   currentLabScenario = scenKey;
   selectedPolicyChoice = null;
 
-  // Update pills
   ['scen1', 'scen2', 'scen3', 'scen4'].forEach(k => {
     const pill = document.getElementById(`pill-${k}`);
     if (pill) pill.classList.remove('active');
@@ -897,7 +638,7 @@ function renderLabScenario() {
 
   if (reportCard) reportCard.classList.remove('active');
 
-  // Render Choices
+  // Render Pilihan Kebijakan
   if (choiceContainer) {
     choiceContainer.innerHTML = '';
     scen.choices.forEach(ch => {
@@ -923,40 +664,34 @@ function choosePolicy(choiceId, targetCard) {
   const choice = scen.choices.find(c => c.id === choiceId);
   if (!choice) return;
 
-  // Re-render choice selection styles
   const cards = document.querySelectorAll('.policy-choice-card');
   cards.forEach(c => c.classList.remove('selected'));
   if (targetCard) {
     targetCard.classList.add('selected');
   }
 
-  // Show simulation results & meters
+  // Tampilkan hasil simulasi & meter indikator
   const reportCard = document.getElementById('labReportCard');
   if (reportCard) {
     reportCard.classList.add('active');
 
-    // Status Indicator
     const statusInd = document.getElementById('labStatusIndicator');
     if (statusInd) {
       statusInd.className = `status-indicator status-${choice.status}`;
       statusInd.innerText = choice.statusLabel;
     }
 
-    // Set Meters
     setMeterValue('meterProdusen', 'valProdusen', choice.meters.produsen);
     setMeterValue('meterKonsumen', 'valKonsumen', choice.meters.konsumen);
     setMeterValue('meterKetersediaan', 'valKetersediaan', choice.meters.ketersediaan);
     setMeterValue('meterDevisa', 'valDevisa', choice.meters.devisa);
 
-    // Consequence Text
     const conText = document.getElementById('labConsequenceText');
     if (conText) conText.innerText = choice.consequence;
 
-    // Scroll slightly down to results
     reportCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
-  // Mark Scenario Done & Award XP
   appState.labDone[currentLabScenario] = true;
   awardXP(80, `lab_${currentLabScenario}_${choiceId}`, `Simulasi Lab: ${scen.title}`);
   updateUI();
@@ -977,14 +712,10 @@ function setMeterValue(barId, valId, score) {
 }
 
 // ==========================================================================
-// 7. CHALLENGE ZONE (4 Permainan Edukatif yang Benar-benar Bisa Dimainkan)
+// 8. CHALLENGE ZONE (4 Permainan Edukatif Dinamis)
 // ==========================================================================
 function switchChallengeGame(gameId) {
   playSound('click');
-  // Stop timers cleanly when switching tabs
-  stopTFAbstractTimer();
-  if (gameId !== 'matching') stopMatchTimer();
-
   ['tebak', 'matching', 'tf', 'mystery'].forEach(g => {
     const tab = document.getElementById(`tabGame-${g}`);
     const stage = document.getElementById(`stage-${g}`);
@@ -997,145 +728,37 @@ function switchChallengeGame(gameId) {
   if (activeTab) activeTab.classList.add('active');
   if (activeStage) activeStage.classList.add('active-game');
 
-  if (gameId === 'matching') initTradeMatchingGame();
-  if (gameId === 'tf' && document.getElementById('tfPlayView')?.style.display !== 'none') {
-    startTFTimerIfNeeded();
+  // Inisialisasi kartu matching jika belum pernah dimuat
+  if (gameId === 'matching') {
+    const termsCol = document.getElementById('matchTermsCol');
+    if (!termsCol || termsCol.children.length === 0) {
+      initTradeMatchingGame();
+    }
   }
 }
 
-// --------------------------------------------------------------------------
-// GAME 1: Tebak Kebijakan (10 Soal + Streak Combo + 50:50 + Hint + Shuffle)
-// --------------------------------------------------------------------------
-const game1Questions = [
-  {
-    tag: 'Studi Kasus 1',
-    hint: 'Fokus pada pembatasan JUMLAH FISIK (tonase/volume), bukan pajak.',
-    q: 'Pemerintah menetapkan batas maksimal kuantitas impor daging sapi sebanyak 100.000 ton untuk tahun 2026. Kebijakan ini disebut...',
-    options: ['A. Kuota Impor', 'B. Subsidi Ekspor', 'C. Politik Dumping', 'D. Bea Keluar'],
-    correct: 0,
-    exp: 'Kuota impor adalah kebijakan perdagangan luar negeri yang membatasi jumlah fisik maksimum barang tertentu yang boleh diimpor selama masa tertentu.'
-  },
-  {
-    tag: 'Studi Kasus 2',
-    hint: 'Harga di luar negeri sengaja dipatok lebih murah dari harga di negara asal.',
-    q: 'Negara Alpha menjual produk elektronik di pasar Indonesia dengan harga $100, padahal harga di pasar dalam negerinya adalah $160. Praktik ini dinamakan...',
-    options: ['A. Tarif Bebas', 'B. Politik Dumping', 'C. Proteksionisme Murni', 'D. Devaluasi'],
-    correct: 1,
-    exp: 'Politik dumping adalah tindakan menjual barang di pasar luar negeri dengan harga lebih murah daripada harga di dalam negerinya untuk merebut pangsa pasar.'
-  },
-  {
-    tag: 'Studi Kasus 3',
-    hint: 'Pemerintah memberi bantuan dana langsung kepada produsen eksportir.',
-    q: 'Pemerintah memberikan bantuan dana sebesar 10% dari biaya produksi kepada perajin batik lokal agar batik Indonesia bisa diekspor dengan harga murah. Ini adalah...',
-    options: ['A. Embargo Ekspor', 'B. Bea Cukai', 'C. Subsidi Ekspor', 'D. Kuota Tarif'],
-    correct: 2,
-    exp: 'Subsidi ekspor adalah bantuan finansial atau insentif pemerintah kepada produsen domestik untuk menurunkan biaya ekspor sehingga lebih kompetitif.'
-  },
-  {
-    tag: 'Studi Kasus 4',
-    hint: 'Pungutan pajak persentase di pintu masuk pelabuhan/bandara pabean.',
-    q: 'Pajak sebesar 15% yang dikenakan oleh Ditjen Bea Cukai atas setiap unit ponsel pintar yang diimpor dari luar negeri dinamakan...',
-    options: ['A. Tarif / Bea Masuk', 'B. Premi Dagang', 'C. Pajak Bumi & Bangunan', 'D. Larangan Impor'],
-    correct: 0,
-    exp: 'Tarif atau bea masuk adalah pajak yang dipungut atas barang yang melintasi daerah pabean untuk masuk ke dalam wilayah suatu negara.'
-  },
-  {
-    tag: 'Studi Kasus 5',
-    hint: 'Pengiriman barang mentah ke luar negeri dihentikan secara total.',
-    q: 'Larangan mutlak pengiriman bijih mentah bauksit dan nikel ke luar negeri untuk memacu hilirisasi di dalam negeri adalah contoh...',
-    options: ['A. Larangan Ekspor', 'B. Pasar Bebas', 'C. Dumping Predator', 'D. Subsidi Konsumsi'],
-    correct: 0,
-    exp: 'Larangan ekspor adalah regulasi yang secara mutlak melarang penjualan komoditas tertentu ke mancanegara untuk kepentingan strategis nasional.'
-  },
-  {
-    tag: 'Studi Kasus 6',
-    hint: 'Lawan kata dari proteksionisme — perdagangan tanpa hambatan tarif.',
-    q: 'Kebijakan yang membiarkan arus barang dan jasa antarnegara bergerak tanpa hambatan tarif maupun non-tarif disebut...',
-    options: ['A. Proteksionisme', 'B. Perdagangan Bebas (Free Trade)', 'C. Autarki', 'D. Merkantilisme'],
-    correct: 1,
-    exp: 'Perdagangan bebas menghendaki penghapusan restriksi tarif dan regulasi pembatas dalam transaksi perdagangan internasional.'
-  },
-  {
-    tag: 'Studi Kasus 7',
-    hint: 'Senjata balasan resmi WTO untuk melawan barang impor berharga dumping.',
-    q: 'Pemberlakuan bea tambahan oleh negara pengimpor atas barang yang terbukti dijual di bawah harga wajar asal disebut...',
-    options: ['A. Bea Masuk Tindakan Pengamanan', 'B. Bea Masuk Imbalan', 'C. Bea Masuk Anti-Dumping (BMAD)', 'D. Diskon Tarif'],
-    correct: 2,
-    exp: 'BMAD (Bea Masuk Anti-Dumping) dipungut untuk memulihkan kerugian industri domestik akibat serbuan produk berharga dumping.'
-  },
-  {
-    tag: 'Studi Kasus 8',
-    hint: 'Istilah payung untuk melindungi industri baru dalam negeri.',
-    q: 'Filosofi kebijakan ekonomi yang sengaja membatasi impor untuk melindungi lapangan kerja dan industri baru (infant industry) di dalam negeri dinamakan...',
-    options: ['A. Proteksionisme', 'B. Globalisasi Neoliberal', 'C. Monopoli Asing', 'D. Laissez-faire'],
-    correct: 0,
-    exp: 'Proteksionisme bertujuan memayungi produsen lokal dari tekanan persaingan luar negeri melalui instrumen tarif, kuota, dan regulasi ketat.'
-  },
-  {
-    tag: 'Studi Kasus 9',
-    hint: 'Hadiah atau bonus prestasi bagi eksportir yang melampaui target.',
-    q: 'Pemberian penghargaan atau bonus tunai dari pemerintah kepada eksportir yang berhasil menembus pasar baru disebut...',
-    options: ['A. Premi Ekspor', 'B. Kuota Ekspor', 'C. Pajak Ekspor', 'D. Devaluasi'],
-    correct: 0,
-    exp: 'Premi ekspor merupakan insentif khusus yang diberikan kepada produsen yang melampaui target ekspor atau berprestasi di kancah global.'
-  },
-  {
-    tag: 'Studi Kasus 10',
-    hint: 'Kerja sama dua negara (bilateral) untuk memangkas tarif jadi 0%.',
-    q: 'Ketika Indonesia dan Jepang menyepakati pengurangan bea masuk menjadi 0% untuk produk otomotif dan pertanian secara timbal balik, kesepakatan ini berwujud...',
-    options: ['A. Perjanjian Dagang Bebas Bilateral (FTA/EPA)', 'B. Embargo Total', 'C. Kartel Perdagangan', 'D. Diskriminasi Sanksi'],
-    correct: 0,
-    exp: 'Free Trade Agreement (FTA) / Economic Partnership Agreement (EPA) adalah pakta bilateral/multilateral untuk menurunkan tarif dagang bersama.'
-  }
-];
-
-let g1Deck = [...game1Questions];
+// --- GAME 1: TEBAK KONSEP & KEBIJAKAN ---
 let g1Index = 0;
-let g1Score = 0; // count correct
-let g1Points = 0; // points including streak bonus
-let g1Streak = 0;
-let g1BestStreak = 0;
-let g1FiftyLeft = 2;
-let g1HintLeft = 2;
-let g1AnsweredCurrent = false;
-
-function updateG1HUD() {
-  const trackerEl = document.getElementById('g1Tracker');
-  const scoreEl = document.getElementById('g1ScoreDisplay');
-  const streakEl = document.getElementById('g1StreakBadge');
-  const progEl = document.getElementById('g1ProgressBar');
-  const fiftyEl = document.getElementById('g1FiftyLeft');
-  const hintEl = document.getElementById('g1HintLeft');
-  const btnFifty = document.getElementById('btnG1Fifty');
-  const btnHint = document.getElementById('btnG1Hint');
-
-  if (trackerEl) trackerEl.innerText = `Soal ${g1Index + 1} / ${g1Deck.length}`;
-  if (scoreEl) scoreEl.innerText = `Skor: ${g1Points}`;
-  if (streakEl) {
-    streakEl.innerText = `🔥 Streak: ${g1Streak}`;
-    streakEl.classList.toggle('on-fire', g1Streak >= 3);
-  }
-  if (progEl) progEl.style.width = `${((g1Index + 1) / g1Deck.length) * 100}%`;
-  if (fiftyEl) fiftyEl.innerText = g1FiftyLeft;
-  if (hintEl) hintEl.innerText = g1HintLeft;
-  if (btnFifty) btnFifty.disabled = g1FiftyLeft <= 0 || g1AnsweredCurrent;
-  if (btnHint) btnHint.disabled = g1HintLeft <= 0 || g1AnsweredCurrent;
-}
+let g1Score = 0;
 
 function renderGame1Question() {
-  g1AnsweredCurrent = false;
-  const q = g1Deck[g1Index];
+  if (!game1Questions || game1Questions.length === 0) return;
+  const q = game1Questions[g1Index];
   const tagEl = document.getElementById('g1Tag');
   const textEl = document.getElementById('g1QuestionText');
-  const hintBox = document.getElementById('g1HintBox');
   const optContainer = document.getElementById('g1OptionsContainer');
   const feedbackEl = document.getElementById('g1FeedbackBox');
+  const trackerEl = document.getElementById('g1Tracker');
   const nextBtn = document.getElementById('g1NextBtn');
 
-  if (tagEl) tagEl.innerText = `Studi Kasus ${g1Index + 1}`;
+  if (trackerEl) trackerEl.innerText = `Soal ${g1Index + 1} / ${game1Questions.length}`;
+  if (tagEl) tagEl.innerText = q.tag;
   if (textEl) textEl.innerText = q.q;
-  if (hintBox) { hintBox.style.display = 'none'; hintBox.innerText = ''; }
-  if (feedbackEl) feedbackEl.className = 'g1-feedback-box';
+  if (feedbackEl) {
+    feedbackEl.className = 'g1-feedback-box';
+    feedbackEl.innerHTML = '';
+    feedbackEl.style.display = 'none';
+  }
   if (nextBtn) nextBtn.style.display = 'none';
 
   if (optContainer) {
@@ -1143,51 +766,15 @@ function renderGame1Question() {
     q.options.forEach((optText, idx) => {
       const btn = document.createElement('button');
       btn.className = 'g1-opt-btn';
-      btn.setAttribute('data-opt-idx', idx);
       btn.innerText = optText;
       btn.onclick = () => answerGame1(idx, btn);
       optContainer.appendChild(btn);
     });
   }
-  updateG1HUD();
-}
-
-function useG1FiftyFifty() {
-  if (g1FiftyLeft <= 0 || g1AnsweredCurrent) return;
-  const q = g1Deck[g1Index];
-  const buttons = Array.from(document.querySelectorAll('.g1-opt-btn'));
-  const wrongBtns = buttons.filter((_, idx) => idx !== q.correct && !buttons[idx].classList.contains('eliminated'));
-  if (wrongBtns.length < 2) return;
-
-  playSound('click');
-  g1FiftyLeft--;
-  // Randomly hide 2 wrong options
-  const toEliminate = wrongBtns.sort(() => Math.random() - 0.5).slice(0, 2);
-  toEliminate.forEach(b => {
-    b.classList.add('eliminated');
-    b.disabled = true;
-  });
-  showToast('Lifeline 50:50 aktif! 2 opsi salah disingkirkan.', '✂️');
-  updateG1HUD();
-}
-
-function useG1Hint() {
-  if (g1HintLeft <= 0 || g1AnsweredCurrent) return;
-  const q = g1Deck[g1Index];
-  const hintBox = document.getElementById('g1HintBox');
-  if (!hintBox || hintBox.style.display === 'block') return;
-
-  playSound('click');
-  g1HintLeft--;
-  hintBox.style.display = 'block';
-  hintBox.innerHTML = `<strong>💡 Petunjuk:</strong> ${q.hint}`;
-  updateG1HUD();
 }
 
 function answerGame1(optIndex, btnEl) {
-  if (g1AnsweredCurrent) return;
-  g1AnsweredCurrent = true;
-  const q = g1Deck[g1Index];
+  const q = game1Questions[g1Index];
   const buttons = document.querySelectorAll('.g1-opt-btn');
   const feedbackEl = document.getElementById('g1FeedbackBox');
   const nextBtn = document.getElementById('g1NextBtn');
@@ -1198,48 +785,36 @@ function answerGame1(optIndex, btnEl) {
     btnEl.classList.add('correct');
     playSound('correct');
     g1Score++;
-    g1Streak++;
-    if (g1Streak > g1BestStreak) g1BestStreak = g1Streak;
-    const bonus = g1Streak >= 2 ? Math.min(10, (g1Streak - 1) * 2) : 0;
-    const gained = 10 + bonus;
-    g1Points += gained;
-
-    if (g1Streak >= 3) {
-      showToast(`Combo x${g1Streak}! +${bonus} Bonus Poin!`, '🔥');
-    }
+    const currentScore = Math.round((g1Score / game1Questions.length) * 100);
+    const scoreDisplay = document.getElementById('g1ScoreDisplay');
+    if (scoreDisplay) scoreDisplay.innerText = `Skor: ${currentScore}`;
 
     if (feedbackEl) {
+      feedbackEl.style.display = 'block';
       feedbackEl.className = 'g1-feedback-box show success';
-      feedbackEl.style.background = '#ecfdf5';
-      feedbackEl.style.color = '#065f46';
-      feedbackEl.style.border = '1px solid #10b981';
-      feedbackEl.innerHTML = `<strong>Tepat Sekali! (+${gained} Poin${bonus > 0 ? ` termasuk bonus streak +${bonus}` : ''})</strong> ${q.exp}`;
+      feedbackEl.innerHTML = `<strong>Tepat Sekali!</strong> ${q.exp}`;
     }
   } else {
-    g1Streak = 0;
-    btnEl.classList.add('wrong', 'shake-wrong');
+    btnEl.classList.add('wrong');
     playSound('wrong');
     if (buttons[q.correct]) buttons[q.correct].classList.add('correct');
     if (feedbackEl) {
+      feedbackEl.style.display = 'block';
       feedbackEl.className = 'g1-feedback-box show fail';
-      feedbackEl.style.background = '#fef2f2';
-      feedbackEl.style.color = '#991b1b';
-      feedbackEl.style.border = '1px solid #ef4444';
       feedbackEl.innerHTML = `<strong>Jawaban Kurang Tepat.</strong> ${q.exp}`;
     }
   }
 
-  updateG1HUD();
   if (nextBtn) {
     nextBtn.style.display = 'inline-flex';
-    nextBtn.innerText = g1Index === g1Deck.length - 1 ? 'Lihat Hasil Akhir' : 'Soal Selanjutnya →';
+    nextBtn.innerText = g1Index === game1Questions.length - 1 ? 'Lihat Hasil Akhir' : 'Soal Selanjutnya →';
   }
 }
 
 function nextGame1Question() {
   playSound('click');
   g1Index++;
-  if (g1Index < g1Deck.length) {
+  if (g1Index < game1Questions.length) {
     renderGame1Question();
   } else {
     finishGame1();
@@ -1249,13 +824,10 @@ function nextGame1Question() {
 function finishGame1() {
   playSound('fanfare');
   appState.gamesPlayed.tebak = true;
-  if (g1Points > (appState.bestScores.tebak || 0)) {
-    appState.bestScores.tebak = g1Points;
-    showToast(`Rekor Baru Tebak Kebijakan: ${g1Points} Poin!`, '🏅');
-  }
+  const totalQuestions = game1Questions.length;
+  const percentage = Math.round((g1Score / totalQuestions) * 100);
   const totalXP = g1Score * 15;
   awardXP(totalXP, 'game_tebak_kebijakan', 'Game Tebak Kebijakan');
-  if (g1Score >= 7) spawnConfetti(48);
 
   const container = document.getElementById('g1GameplayView');
   const resultCard = document.getElementById('g1ResultCard');
@@ -1263,101 +835,43 @@ function finishGame1() {
   if (container) container.style.display = 'none';
   if (resultCard) {
     resultCard.style.display = 'block';
-    document.getElementById('g1FinalScore').innerText = `${g1Points} Poin`;
-    document.getElementById('g1FinalDetail').innerText = `Kamu menjawab ${g1Score} dari ${g1Deck.length} skenario kebijakan perdagangan internasional dengan benar!`;
-    const bonusSum = document.getElementById('g1BonusSummary');
-    if (bonusSum) {
-      bonusSum.innerHTML = `
-        <span class="bonus-pill">✓ Benar: ${g1Score}/${g1Deck.length}</span>
-        <span class="bonus-pill">🔥 Streak Terbaik: ${g1BestStreak}x</span>
-        <span class="bonus-pill">🏅 Rekor: ${appState.bestScores.tebak} Poin</span>
-      `;
-    }
+    const finalScoreEl = document.getElementById('g1FinalScore');
+    const finalDetailEl = document.getElementById('g1FinalDetail');
+    if (finalScoreEl) finalScoreEl.innerText = `${percentage} / 100`;
+    if (finalDetailEl) finalDetailEl.innerText = `Kamu menjawab ${g1Score} dari ${totalQuestions} skenario kebijakan perdagangan internasional dengan benar!`;
   }
-  saveState();
   updateUI();
 }
 
-function resetGame1(shouldShuffle = false) {
+function resetGame1() {
   playSound('click');
-  g1Deck = shouldShuffle ? [...game1Questions].sort(() => Math.random() - 0.5) : [...game1Questions];
   g1Index = 0;
   g1Score = 0;
-  g1Points = 0;
-  g1Streak = 0;
-  g1BestStreak = 0;
-  g1FiftyLeft = 2;
-  g1HintLeft = 2;
-  document.getElementById('g1GameplayView').style.display = 'block';
-  document.getElementById('g1ResultCard').style.display = 'none';
+  const scoreDisplay = document.getElementById('g1ScoreDisplay');
+  if (scoreDisplay) scoreDisplay.innerText = 'Skor: 0';
+  const gameplayView = document.getElementById('g1GameplayView');
+  const resultCard = document.getElementById('g1ResultCard');
+  if (gameplayView) gameplayView.style.display = 'block';
+  if (resultCard) resultCard.style.display = 'none';
   renderGame1Question();
 }
 
-// --------------------------------------------------------------------------
-// GAME 2: Trade Matching (Speed Timer + Combo + Color-Coded Pairs)
-// --------------------------------------------------------------------------
-const tradeMatchingData = [
-  { id: 'm1', term: 'Tarif / Bea Masuk', def: 'Pajak atas barang impor untuk menaikkan harga jualnya di pasar domestik.' },
-  { id: 'm2', term: 'Kuota Impor', def: 'Pembatasan jumlah fisik maksimum komoditas asing yang boleh masuk dalam periode tertentu.' },
-  { id: 'm3', term: 'Subsidi Ekspor', def: 'Bantuan dana pemerintah kepada produsen dalam negeri agar harga ekspornya lebih murah.' },
-  { id: 'm4', term: 'Politik Dumping', def: 'Praktik menjual barang di pasar luar negeri lebih murah dibanding di pasar dalam negeri.' },
-  { id: 'm5', term: 'Proteksionisme', def: 'Kebijakan pemerintah untuk melindungi industri domestik dari persaingan impor bebas.' },
-  { id: 'm6', term: 'Larangan Ekspor', def: 'Kebijakan larangan mutlak mengeluarkan komoditas tertentu demi hilirisasi nasional.' }
-];
-
+// --- GAME 2: JODOHKAN ISTILAH & DEFINISI ---
 let selectedTermId = null;
 let selectedDefId = null;
 let matchCount = 0;
-let matchCombo = 1;
-let matchMistakes = 0;
-let matchSeconds = 0;
-let matchTimerInterval = null;
-let matchStarted = false;
-
-function formatMatchTime(sec) {
-  const m = String(Math.floor(sec / 60)).padStart(2, '0');
-  const s = String(sec % 60).padStart(2, '0');
-  return `${m}:${s}`;
-}
-
-function startMatchTimerIfNeeded() {
-  if (matchStarted) return;
-  matchStarted = true;
-  matchTimerInterval = setInterval(() => {
-    matchSeconds++;
-    const tEl = document.getElementById('matchTimerDisplay');
-    if (tEl) tEl.innerText = `⏱️ ${formatMatchTime(matchSeconds)}`;
-  }, 1000);
-}
-
-function stopMatchTimer() {
-  if (matchTimerInterval) {
-    clearInterval(matchTimerInterval);
-    matchTimerInterval = null;
-  }
-}
+let isCheckingMatch = false;
 
 function initTradeMatchingGame() {
-  stopMatchTimer();
   matchCount = 0;
-  matchCombo = 1;
-  matchMistakes = 0;
-  matchSeconds = 0;
-  matchStarted = false;
   selectedTermId = null;
   selectedDefId = null;
-
+  isCheckingMatch = false;
+  const totalPairs = tradeMatchingData.length;
   const counterEl = document.getElementById('matchCounter');
-  const timerEl = document.getElementById('matchTimerDisplay');
-  const comboEl = document.getElementById('matchComboBadge');
-  const progEl = document.getElementById('matchProgressBar');
-  const victoryEl = document.getElementById('matchVictoryNotice');
-
-  if (counterEl) counterEl.innerText = '0 / 6';
-  if (timerEl) timerEl.innerText = '⏱️ 00:00';
-  if (comboEl) { comboEl.innerText = '🔥 x1'; comboEl.classList.remove('on-fire'); }
-  if (progEl) progEl.style.width = '0%';
-  if (victoryEl) victoryEl.style.display = 'none';
+  if (counterEl) counterEl.innerText = `0 / ${totalPairs}`;
+  const victoryNotice = document.getElementById('matchVictoryNotice');
+  if (victoryNotice) victoryNotice.style.display = 'none';
 
   const termsCol = document.getElementById('matchTermsCol');
   const defsCol = document.getElementById('matchDefsCol');
@@ -1371,7 +885,7 @@ function initTradeMatchingGame() {
       const card = document.createElement('div');
       card.id = `term-${item.id}`;
       card.className = 'matching-card';
-      card.innerHTML = `<span>${item.term}</span> <span style="color: #94a3b8;">○</span>`;
+      card.innerHTML = `<span class="match-text">${item.term}</span> <span class="match-status" style="color: var(--slate-400);">○</span>`;
       card.onclick = () => selectMatchingTerm(item.id, card);
       termsCol.appendChild(card);
     });
@@ -1383,7 +897,7 @@ function initTradeMatchingGame() {
       const card = document.createElement('div');
       card.id = `def-${item.id}`;
       card.className = 'matching-card';
-      card.innerHTML = `<span>${item.def}</span> <span style="color: #94a3b8;">○</span>`;
+      card.innerHTML = `<span class="match-text">${item.def}</span> <span class="match-status" style="color: var(--slate-400);">○</span>`;
       card.onclick = () => selectMatchingDef(item.id, card);
       defsCol.appendChild(card);
     });
@@ -1391,9 +905,9 @@ function initTradeMatchingGame() {
 }
 
 function selectMatchingTerm(id, cardEl) {
+  if (isCheckingMatch) return;
   playSound('click');
   if (cardEl.classList.contains('matched')) return;
-  startMatchTimerIfNeeded();
 
   document.querySelectorAll('#matchTermsCol .matching-card').forEach(c => {
     if (!c.classList.contains('matched')) c.classList.remove('selected');
@@ -1405,9 +919,9 @@ function selectMatchingTerm(id, cardEl) {
 }
 
 function selectMatchingDef(id, cardEl) {
+  if (isCheckingMatch) return;
   playSound('click');
   if (cardEl.classList.contains('matched')) return;
-  startMatchTimerIfNeeded();
 
   document.querySelectorAll('#matchDefsCol .matching-card').forEach(c => {
     if (!c.classList.contains('matched')) c.classList.remove('selected');
@@ -1419,522 +933,224 @@ function selectMatchingDef(id, cardEl) {
 }
 
 function checkMatchingPair() {
-  if (!selectedTermId || !selectedDefId) return;
+  if (!selectedTermId || !selectedDefId || isCheckingMatch) return;
 
   const termEl = document.getElementById(`term-${selectedTermId}`);
   const defEl = document.getElementById(`def-${selectedDefId}`);
-  const comboEl = document.getElementById('matchComboBadge');
-  const progEl = document.getElementById('matchProgressBar');
+  if (!termEl || !defEl) return;
+
+  const totalPairs = tradeMatchingData.length;
 
   if (selectedTermId === selectedDefId) {
+    // Cocok!
     playSound('correct');
-    const pairIdx = matchCount;
     matchCount++;
-    if (matchCount > 1) matchCombo = Math.min(6, matchCombo + 1);
-
-    document.getElementById('matchCounter').innerText = `${matchCount} / 6`;
-    if (progEl) progEl.style.width = `${(matchCount / 6) * 100}%`;
-    if (comboEl) {
-      comboEl.innerText = `🔥 x${matchCombo}`;
-      comboEl.classList.toggle('on-fire', matchCombo >= 3);
-    }
+    const counterEl = document.getElementById('matchCounter');
+    if (counterEl) counterEl.innerText = `${matchCount} / ${totalPairs}`;
 
     termEl.classList.remove('selected');
     defEl.classList.remove('selected');
-    termEl.classList.add('matched', `pair-color-${pairIdx}`);
-    defEl.classList.add('matched', `pair-color-${pairIdx}`);
+    termEl.classList.add('matched');
+    defEl.classList.add('matched');
 
-    const termTxt = termEl.querySelector('span').innerText;
-    const defTxt = defEl.querySelector('span').innerText;
-    termEl.innerHTML = `<span>${termTxt}</span> <span class="pair-num-badge">#${matchCount}</span>`;
-    defEl.innerHTML = `<span>${defTxt}</span> <span class="pair-num-badge">#${matchCount}</span>`;
+    const termStatus = termEl.querySelector('.match-status');
+    const defStatus = defEl.querySelector('.match-status');
+    if (termStatus) {
+      termStatus.style.color = '#10b981';
+      termStatus.innerText = '✓';
+    }
+    if (defStatus) {
+      defStatus.style.color = '#10b981';
+      defStatus.innerText = '✓';
+    }
 
     selectedTermId = null;
     selectedDefId = null;
 
-    if (matchCount === 6) {
-      stopMatchTimer();
+    if (matchCount === totalPairs) {
       playSound('fanfare');
-      spawnConfetti(55);
       appState.gamesPlayed.match = true;
-      const prevBest = appState.bestScores.matchSeconds;
-      if (prevBest === null || prevBest === undefined || matchSeconds < prevBest) {
-        appState.bestScores.matchSeconds = matchSeconds;
-        showToast(`Rekor Waktu Tercepat Match: ${matchSeconds} detik!`, '⚡');
-      }
       awardXP(120, 'game_matching_master', 'Game Trade Matching Selesai');
-      const vStats = document.getElementById('matchVictoryStats');
-      if (vStats) {
-        vStats.innerText = `Waktu: ${formatMatchTime(matchSeconds)} (${matchSeconds} detik) • Salah klik: ${matchMistakes}x • Rekor Tercepat: ${appState.bestScores.matchSeconds} detik`;
-      }
-      document.getElementById('matchVictoryNotice').style.display = 'block';
-      saveState();
+      const victoryNotice = document.getElementById('matchVictoryNotice');
+      if (victoryNotice) victoryNotice.style.display = 'block';
       updateUI();
     }
   } else {
+    // Salah
+    isCheckingMatch = true;
     playSound('wrong');
-    matchMistakes++;
-    matchCombo = 1;
-    if (comboEl) { comboEl.innerText = '🔥 x1'; comboEl.classList.remove('on-fire'); }
-    termEl.style.borderColor = '#ef4444';
-    defEl.style.borderColor = '#ef4444';
-    termEl.classList.add('shake-wrong');
-    defEl.classList.add('shake-wrong');
+    termEl.classList.add('mismatched');
+    defEl.classList.add('mismatched');
 
     setTimeout(() => {
-      termEl.classList.remove('shake-wrong');
-      defEl.classList.remove('shake-wrong');
       if (!termEl.classList.contains('matched')) {
-        termEl.classList.remove('selected');
-        termEl.style.borderColor = '';
+        termEl.classList.remove('selected', 'mismatched');
       }
       if (!defEl.classList.contains('matched')) {
-        defEl.classList.remove('selected');
-        defEl.style.borderColor = '';
+        defEl.classList.remove('selected', 'mismatched');
       }
       selectedTermId = null;
       selectedDefId = null;
-    }, 450);
+      isCheckingMatch = false;
+    }, 500);
   }
 }
 
-// --------------------------------------------------------------------------
-// GAME 3: True or False (Speed Rush 15s / Mode Santai + Hearts + Streak)
-// --------------------------------------------------------------------------
-const tfData = [
-  {
-    stmt: 'Ekspor menghasilkan penerimaan devisa bagi negara eksportir.',
-    answer: true,
-    exp: 'Benar! Pembeli asing membayar komoditas ekspor menggunakan mata uang asing/devisa yang masuk ke cadangan devisa nasional.'
-  },
-  {
-    stmt: 'Menerapkan tarif bea masuk yang sangat tinggi selalu menguntungkan konsumen karena harga barang di pasar menjadi lebih murah.',
-    answer: false,
-    exp: 'Salah! Tarif bea masuk justru menaikkan harga jual barang impor di pasar sehingga konsumen harus membayar lebih mahal.'
-  },
-  {
-    stmt: 'David Ricardo adalah tokoh pencetus Teori Keunggulan Mutlak (Absolute Advantage).',
-    answer: false,
-    exp: 'Salah! Teori Keunggulan Mutlak dicetuskan oleh Adam Smith, sedangkan David Ricardo mencetuskan Teori Keunggulan Komparatif.'
-  },
-  {
-    stmt: 'Kebijakan kuota impor membatasi secara fisik kuantitas barang asing yang diizinkan masuk ke dalam negeri.',
-    answer: true,
-    exp: 'Benar! Kuota impor menetapkan batas maksimum tonase atau unit barang impor selama kurun waktu tertentu.'
-  },
-  {
-    stmt: 'Politik dumping diperbolehkan secara bebas dan tidak pernah ditentang oleh organisasi perdagangan dunia (WTO).',
-    answer: false,
-    exp: 'Salah! Dumping dianggap praktik perdagangan tidak sehat (<strong>unfair trade</strong>) sehingga negara yang dirugikan berhak menerapkan Bea Masuk Anti-Dumping (BMAD).'
-  },
-  {
-    stmt: 'Indonesia melarang ekspor bijih nikel mentah untuk mendorong hilirisasi industri di dalam negeri.',
-    answer: true,
-    exp: 'Benar! Larangan ekspor bijih mentah mewajibkan pengolahan melalui smelter domestik agar bernilai tambah tinggi.'
-  },
-  {
-    stmt: 'Perdagangan internasional hanya dapat dilakukan oleh pemerintah antarnegara dan tidak boleh dilakukan oleh individu atau swasta.',
-    answer: false,
-    exp: 'Salah! Pelaku perdagangan internasional meliputi individu, perusahaan swasta, BUMN, maupun antar-pemerintah.'
-  },
-  {
-    stmt: 'Letter of Credit (L/C) adalah sistem jaminan pembayaran perdagangan internasional yang diterbitkan oleh pihak bank.',
-    answer: true,
-    exp: 'Benar! L/C memberikan kepastian pembayaran kepada eksportir begitu dokumen pengapalan barang tervalidasi sah.'
-  },
-  {
-    stmt: 'Proteksionisme adalah paham yang mendukung penghapusan total seluruh bea masuk dan tarif di seluruh dunia.',
-    answer: false,
-    exp: 'Salah! Itu adalah konsep Perdagangan Bebas (Free Trade). Proteksionisme justru membatasi impor untuk memayungi industri lokal.'
-  },
-  {
-    stmt: 'Spesialisasi produksi berdasarkan keunggulan komparatif dapat meningkatkan efisiensi total output dunia.',
-    answer: true,
-    exp: 'Benar! Tiap negara memproduksi barang dengan biaya peluang (<strong>opportunity cost</strong>) terendah sehingga sumber daya dunia teralokasi optimal.'
-  }
-];
-
-const TF_TIME_LIMIT = 15;
-let tfMode = 'rush'; // 'rush' or 'chill'
+// --- GAME 3: BENAR ATAU SALAH (TRUE OR FALSE) CEPAT ---
 let tfIndex = 0;
-let tfScore = 0; // correct count
-let tfPoints = 0;
-let tfStreak = 0;
-let tfHearts = 3;
-let tfTimeLeft = TF_TIME_LIMIT;
-let tfTimerInterval = null;
-let tfAnswered = false;
-
-function stopTFAbstractTimer() {
-  if (tfTimerInterval) {
-    clearInterval(tfTimerInterval);
-    tfTimerInterval = null;
-  }
-}
-
-function setTFMode(mode) {
-  playSound('click');
-  tfMode = mode;
-  document.getElementById('tfModeRush')?.classList.toggle('active', mode === 'rush');
-  document.getElementById('tfModeChill')?.classList.toggle('active', mode === 'chill');
-  const track = document.getElementById('tfTimerTrack');
-  const pill = document.getElementById('tfTimerPill');
-  if (track) track.style.display = mode === 'rush' ? 'block' : 'none';
-  if (pill) pill.innerText = mode === 'rush' ? `⏱️ ${tfTimeLeft}d` : '🧘 Santai';
-  resetTF();
-}
-
-function startTFTimerIfNeeded() {
-  stopTFAbstractTimer();
-  const track = document.getElementById('tfTimerTrack');
-  const pill = document.getElementById('tfTimerPill');
-  const fill = document.getElementById('tfTimerFill');
-
-  if (tfMode !== 'rush' || tfAnswered) {
-    if (track) track.style.display = tfMode === 'rush' ? 'block' : 'none';
-    if (pill && tfMode !== 'rush') { pill.innerText = '🧘 Santai'; pill.classList.remove('urgent'); }
-    return;
-  }
-
-  // Only tick when Challenge Zone & TF stage are visible
-  const chalView = document.getElementById('view-challenge');
-  const tfStage = document.getElementById('stage-tf');
-  if (!chalView?.classList.contains('active-view') || !tfStage?.classList.contains('active-game')) {
-    return;
-  }
-
-  tfTimeLeft = TF_TIME_LIMIT;
-  if (pill) { pill.innerText = `⏱️ ${tfTimeLeft}d`; pill.classList.remove('urgent'); }
-  if (fill) { fill.style.width = '100%'; fill.className = 'tf-timer-fill'; }
-
-  tfTimerInterval = setInterval(() => {
-    tfTimeLeft--;
-    if (pill) {
-      pill.innerText = `⏱️ ${Math.max(0, tfTimeLeft)}d`;
-      pill.classList.toggle('urgent', tfTimeLeft <= 5);
-    }
-    if (fill) {
-      const pct = Math.max(0, (tfTimeLeft / TF_TIME_LIMIT) * 100);
-      fill.style.width = `${pct}%`;
-      fill.className = 'tf-timer-fill';
-      if (tfTimeLeft <= 5) fill.classList.add('danger');
-      else if (tfTimeLeft <= 9) fill.classList.add('warn');
-    }
-
-    if (tfTimeLeft <= 0) {
-      stopTFAbstractTimer();
-      handleTFTimeout();
-    }
-  }, 1000);
-}
-
-function updateTFHUD() {
-  const heartsEl = document.getElementById('tfHeartsDisplay');
-  const streakEl = document.getElementById('tfStreakBadge');
-  const trackerEl = document.getElementById('tfTracker');
-  const scoreEl = document.getElementById('tfScoreDisplay');
-
-  if (heartsEl) heartsEl.innerText = '❤️'.repeat(Math.max(0, tfHearts)) + '🖤'.repeat(Math.max(0, 3 - tfHearts));
-  if (streakEl) {
-    streakEl.innerText = `🔥 Streak: ${tfStreak}`;
-    streakEl.classList.toggle('on-fire', tfStreak >= 3);
-  }
-  if (trackerEl) trackerEl.innerText = `${tfIndex + 1} / ${tfData.length}`;
-  if (scoreEl) scoreEl.innerText = `Skor: ${tfPoints}`;
-}
+let tfScore = 0;
 
 function renderTFStatement() {
-  tfAnswered = false;
+  if (!tfData || tfData.length === 0) return;
   const item = tfData[tfIndex];
+  const trackerEl = document.getElementById('tfTracker');
   const stmtEl = document.getElementById('tfStatementText');
-  const cardTag = document.getElementById('tfCardTag');
   const feedbackEl = document.getElementById('tfFeedbackBox');
   const nextBtn = document.getElementById('tfNextBtn');
   const btnRow = document.getElementById('tfButtonRow');
 
-  if (cardTag) cardTag.innerText = `Pernyataan Ekonomi #${tfIndex + 1}`;
-  if (stmtEl) stmtEl.innerText = `"${item.stmt}"`;
-  if (feedbackEl) feedbackEl.className = 'tf-feedback';
-  if (nextBtn) nextBtn.style.display = 'none';
-  if (btnRow) btnRow.querySelectorAll('button').forEach(b => b.disabled = false);
-
-  updateTFHUD();
-  startTFTimerIfNeeded();
-}
-
-function handleTFTimeout() {
-  if (tfAnswered) return;
-  tfAnswered = true;
-  const item = tfData[tfIndex];
-  const btnRow = document.getElementById('tfButtonRow');
-  const feedbackEl = document.getElementById('tfFeedbackBox');
-  const nextBtn = document.getElementById('tfNextBtn');
-
-  if (btnRow) btnRow.querySelectorAll('button').forEach(b => b.disabled = true);
-  playSound('wrong');
-  tfStreak = 0;
-  tfHearts = Math.max(0, tfHearts - 1);
-  updateTFHUD();
-
+  if (trackerEl) trackerEl.innerText = `Pernyataan ${tfIndex + 1} / ${tfData.length}`;
+  if (stmtEl) stmtEl.innerText = `\"${item.stmt}\"`;
   if (feedbackEl) {
-    feedbackEl.className = 'tf-feedback show';
-    feedbackEl.style.background = '#fef2f2';
-    feedbackEl.style.color = '#991b1b';
-    feedbackEl.style.border = '1px solid #ef4444';
-    feedbackEl.innerHTML = `<strong>⏰ Waktu Habis!</strong> ${item.exp}`;
+    feedbackEl.className = 'tf-feedback';
+    feedbackEl.innerHTML = '';
+    feedbackEl.style.display = 'none';
   }
-  if (nextBtn) {
-    nextBtn.style.display = 'inline-flex';
-    nextBtn.innerText = (tfHearts === 0 || tfIndex === tfData.length - 1) ? 'Lihat Hasil Akhir' : 'Lanjut →';
+  if (nextBtn) nextBtn.style.display = 'none';
+
+  if (btnRow) {
+    btnRow.querySelectorAll('button').forEach(b => b.disabled = false);
   }
 }
 
 function answerTF(userChoice) {
-  if (tfAnswered) return;
-  tfAnswered = true;
-  stopTFAbstractTimer();
-
   const item = tfData[tfIndex];
   const isCorrect = userChoice === item.answer;
   const feedbackEl = document.getElementById('tfFeedbackBox');
   const nextBtn = document.getElementById('tfNextBtn');
   const btnRow = document.getElementById('tfButtonRow');
 
-  if (btnRow) btnRow.querySelectorAll('button').forEach(b => b.disabled = true);
+  if (btnRow) {
+    btnRow.querySelectorAll('button').forEach(b => b.disabled = true);
+  }
 
   if (isCorrect) {
     playSound('correct');
     tfScore++;
-    tfStreak++;
-    const speedBonus = tfMode === 'rush' ? Math.max(0, Math.floor(tfTimeLeft / 3)) : 0;
-    const streakBonus = tfStreak >= 2 ? 2 : 0;
-    const gained = 10 + speedBonus + streakBonus;
-    tfPoints += gained;
+    const currentScore = Math.round((tfScore / tfData.length) * 100);
+    const scoreDisplay = document.getElementById('tfScoreDisplay');
+    if (scoreDisplay) scoreDisplay.innerText = `Skor: ${currentScore}`;
 
     if (feedbackEl) {
-      feedbackEl.className = 'tf-feedback show';
-      feedbackEl.style.background = '#ecfdf5';
-      feedbackEl.style.color = '#065f46';
-      feedbackEl.style.border = '1px solid #10b981';
-      feedbackEl.innerHTML = `<strong>Tepat! (+${gained} Poin${speedBonus > 0 ? `, cepat +${speedBonus}` : ''}${streakBonus > 0 ? `, streak +${streakBonus}` : ''})</strong> ${item.exp}`;
+      feedbackEl.style.display = 'block';
+      feedbackEl.className = 'tf-feedback show success';
+      feedbackEl.innerHTML = `<strong>Tepat!</strong> ${item.exp}`;
     }
   } else {
     playSound('wrong');
-    tfStreak = 0;
-    if (tfMode === 'rush') tfHearts = Math.max(0, tfHearts - 1);
-    const tfCard = document.querySelector('#stage-tf .tf-card');
-    if (tfCard) {
-      tfCard.classList.add('shake-wrong');
-      setTimeout(() => tfCard.classList.remove('shake-wrong'), 420);
-    }
     if (feedbackEl) {
-      feedbackEl.className = 'tf-feedback show';
-      feedbackEl.style.background = '#fef2f2';
-      feedbackEl.style.color = '#991b1b';
-      feedbackEl.style.border = '1px solid #ef4444';
+      feedbackEl.style.display = 'block';
+      feedbackEl.className = 'tf-feedback show fail';
       feedbackEl.innerHTML = `<strong>Kurang Tepat.</strong> ${item.exp}`;
     }
   }
 
-  updateTFHUD();
   if (nextBtn) {
     nextBtn.style.display = 'inline-flex';
-    nextBtn.innerText = ((tfMode === 'rush' && tfHearts === 0) || tfIndex === tfData.length - 1)
-      ? 'Selesai & Lihat Skor'
-      : 'Lanjut →';
+    nextBtn.innerText = tfIndex === tfData.length - 1 ? 'Selesai & Lihat Skor' : 'Lanjut →';
   }
 }
 
 function nextTF() {
   playSound('click');
-  if (tfMode === 'rush' && tfHearts === 0) {
-    finishTF(true);
-    return;
-  }
   tfIndex++;
   if (tfIndex < tfData.length) {
     renderTFStatement();
   } else {
-    finishTF(false);
+    finishTF();
   }
 }
 
-function finishTF(gameOver = false) {
-  stopTFAbstractTimer();
+function finishTF() {
   playSound('fanfare');
   appState.gamesPlayed.tf = true;
-  if (tfPoints > (appState.bestScores.tf || 0)) {
-    appState.bestScores.tf = tfPoints;
-    showToast(`Rekor Baru True or False: ${tfPoints} Poin!`, '⚡');
-  }
+  const totalStatements = tfData.length;
+  const percentage = Math.round((tfScore / totalStatements) * 100);
   const totalXP = tfScore * 12;
   awardXP(totalXP, 'game_tf_complete', 'Game True or False');
-  if (!gameOver && tfScore >= 7) spawnConfetti(48);
 
-  document.getElementById('tfPlayView').style.display = 'none';
+  const playView = document.getElementById('tfPlayView');
   const resCard = document.getElementById('tfResultCard');
+  if (playView) playView.style.display = 'none';
   if (resCard) {
     resCard.style.display = 'block';
-    document.getElementById('tfResultEmoji').innerText = gameOver ? '💪' : '🌟';
-    document.getElementById('tfResultTitle').innerText = gameOver ? 'Nyawa Habis — Coba Lagi!' : 'Tantangan Benar/Salah Selesai!';
-    document.getElementById('tfFinalScore').innerText = `${tfPoints} Poin`;
-    document.getElementById('tfFinalDetail').innerText = `Benar ${tfScore} dari ${tfData.length} pernyataan • Mode: ${tfMode === 'rush' ? 'Cepat 15 Detik' : 'Santai'} • Rekor Terbaik: ${appState.bestScores.tf} Poin`;
+    const scoreEl = document.getElementById('tfFinalScore');
+    const detailEl = document.getElementById('tfFinalDetail');
+    if (scoreEl) scoreEl.innerText = `${percentage} / 100`;
+    if (detailEl) detailEl.innerText = `Kamu berhasil menjawab ${tfScore} dari ${totalStatements} pernyataan dengan tepat!`;
   }
-  saveState();
   updateUI();
 }
 
 function resetTF() {
-  stopTFAbstractTimer();
+  playSound('click');
   tfIndex = 0;
   tfScore = 0;
-  tfPoints = 0;
-  tfStreak = 0;
-  tfHearts = 3;
-  tfTimeLeft = TF_TIME_LIMIT;
-  document.getElementById('tfPlayView').style.display = 'block';
-  document.getElementById('tfResultCard').style.display = 'none';
+  const scoreDisplay = document.getElementById('tfScoreDisplay');
+  if (scoreDisplay) scoreDisplay.innerText = 'Skor: 0';
+  const playView = document.getElementById('tfPlayView');
+  const resCard = document.getElementById('tfResultCard');
+  if (playView) playView.style.display = 'block';
+  if (resCard) resCard.style.display = 'none';
   renderTFStatement();
 }
 
-// --------------------------------------------------------------------------
-// GAME 4: Mystery Box (6 Peti Kejutan + Power-Up Perk & Animasi Shake!)
-// --------------------------------------------------------------------------
-const mysteryBoxesData = [
-  {
-    boxNum: 1,
-    title: 'Kotak 1: Peti Kayu Tropis',
-    diff: 'Mudah',
-    perk: '⚡ Bonus Devisa (+20 XP)',
-    xpReward: 70,
-    icon: '📦',
-    question: 'Jika nilai ekspor suatu negara lebih besar daripada nilai impornya, maka neraca perdagangan negara tersebut mengalami...',
-    options: ['A. Defisit Dagang', 'B. Surplus Dagang', 'C. Devaluasi Moneter', 'D. Inflasi Domestik'],
-    correct: 1,
-    exp: 'Ketika ekspor > impor, neraca perdagangan surplus dan menambah cadangan devisa.'
-  },
-  {
-    boxNum: 2,
-    title: 'Kotak 2: Peti Logam Kembar',
-    diff: 'Mudah',
-    perk: '🍀 Peti Hoki (2x Semangat)',
-    xpReward: 50,
-    icon: '🎁',
-    question: 'Mata uang asing yang diakui secara luas di seluruh dunia sebagai alat pembayaran internasional yang kuat disebut...',
-    options: ['A. Soft Currency', 'B. Hard Currency (Devisa Keras)', 'C. Kripto Spekulasi', 'D. Uang Giral Daerah'],
-    correct: 1,
-    exp: 'Contoh hard currency meliputi US Dollar, Euro, Japanese Yen, dan British Pound.'
-  },
-  {
-    boxNum: 3,
-    title: 'Kotak 3: Peti Perunggu Pabean',
-    diff: 'Sedang',
-    perk: '🧭 Bonus Bea Cukai (+20 XP)',
-    xpReward: 100,
-    icon: '🧰',
-    question: 'Jika pemerintah mendevaluasi mata uang Rupiah terhadap Dollar AS, dampak langsung yang diharapkan pada sektor perdagangan adalah...',
-    options: ['A. Ekspor menjadi lebih murah di mata asing sehingga meningkat', 'B. Impor menjadi lebih murah dan melonjak tajam', 'C. Cadangan devisa langsung berkurang', 'D. Perdagangan internasional terhenti total'],
-    correct: 0,
-    exp: 'Devaluasi membuat barang domestik berharga lebih murah bagi pembeli luar negeri sehingga mendorong daya saing ekspor.'
-  },
-  {
-    boxNum: 4,
-    title: 'Kotak 4: Peti Perak Diplomasi',
-    diff: 'Sedang',
-    perk: '🤝 Paket Diplomasi',
-    xpReward: 80,
-    icon: '🪙',
-    question: 'Tindakan penolakan atau larangan berdagang dengan negara tertentu karena alasan konflik politik/pelanggaran HAM internasional disebut...',
-    options: ['A. Kuota Pangan', 'B. Subsidi Silang', 'C. Embargo Ekonomi', 'D. Kartel Komoditas'],
-    correct: 2,
-    exp: 'Embargo adalah larangan resmi perniagaan atau perdagangan dengan negara tertentu sebagai sanksi ekonomi.'
-  },
-  {
-    boxNum: 5,
-    title: 'Kotak 5: Peti Emas Samudera',
-    diff: 'Sulit',
-    perk: '👑 Tantangan Bos (Harta Besar!)',
-    xpReward: 140,
-    icon: '👑',
-    question: 'Menurut David Ricardo, dasar utama terjadinya perdagangan internasional yang saling menguntungkan adalah perbedaan...',
-    options: ['A. Biaya peluang (opportunity cost) produksi antarnegara', 'B. Jumlah mata uang yang dicetak masing-masing bank sentral', 'C. Jumlah utang luar negeri', 'D. Luas wilayah daratan negara semata'],
-    correct: 0,
-    exp: 'Teori Keunggulan Komparatif berpijak pada efisiensi biaya peluang pengorbanan komoditas alternatif.'
-  },
-  {
-    boxNum: 6,
-    title: 'Kotak 6: Peti Kristal Nusantara',
-    diff: 'Sulit',
-    perk: '💎 2x Kilau Nusantara',
-    xpReward: 130,
-    icon: '💎',
-    question: 'Instrumen pembayaran internasional di mana barang dikirim terlebih dahulu oleh eksportir dan pembayaran dilunasi setelah barang tiba di importir disebut...',
-    options: ['A. Cash in Advance', 'B. Open Account', 'C. Commercial Letter of Credit', 'D. Barter Konsinyasi'],
-    correct: 1,
-    exp: 'Open account memberikan risiko tinggi bagi eksportir karena pelunasan terjadi pasca barang diterima pembeli.'
-  }
-];
-
-let mysteryOrder = [0, 1, 2, 3, 4, 5];
+// --- GAME 4: KOTAK MISTERI DEVISA ---
 let activeMysteryBox = null;
 
 function renderMysteryBoxesGrid() {
   const grid = document.getElementById('mysteryBoxesGrid');
-  if (!grid) return;
-
-  const openedCount = appState.mysteryBoxesOpened.filter(Boolean).length;
-  const txtEl = document.getElementById('mysteryProgressText');
-  const barEl = document.getElementById('mysteryProgressBar');
-  if (txtEl) txtEl.innerText = `${openedCount} / 6`;
-  if (barEl) barEl.style.width = `${(openedCount / 6) * 100}%`;
+  if (!grid || !mysteryBoxesData) return;
 
   grid.innerHTML = '';
-  mysteryOrder.forEach((boxIdx, visualPos) => {
-    const box = mysteryBoxesData[boxIdx];
-    const isOpened = appState.mysteryBoxesOpened[boxIdx];
+  mysteryBoxesData.forEach((box, idx) => {
+    const isOpened = !!appState.mysteryBoxesOpened[idx];
     const item = document.createElement('div');
     item.className = `mystery-box-item ${isOpened ? 'opened' : ''}`;
-    item.onclick = () => triggerMysteryBoxOpen(boxIdx, item);
+    item.onclick = () => openMysteryModal(idx);
 
     const diffClass = box.diff === 'Mudah' ? 'diff-easy' : box.diff === 'Sedang' ? 'diff-med' : 'diff-hard';
 
     item.innerHTML = `
       <div class="box-icon-wrap">${isOpened ? '🔓' : box.icon}</div>
-      <h5>Peti Misteri #${visualPos + 1}</h5>
+      <h5>${box.title}</h5>
       <span class="diff-badge ${diffClass}">${box.diff} (+${box.xpReward} XP)</span>
-      <span class="mystery-perk-pill">${isOpened ? box.perk : '??? Kejutan Rahasia'}</span>
-      <p style="font-size: 0.76rem; margin-top: 8px;">${isOpened ? 'Sudah Terbuka ✓' : 'Klik untuk Membuka'}</p>
+      <p style="font-size: 0.78rem; margin-top: 8px; color: var(--slate-600);">${isOpened ? 'Sudah Terbuka ✓' : 'Klik untuk Membuka'}</p>
     `;
     grid.appendChild(item);
   });
 }
 
-function triggerMysteryBoxOpen(boxIndex, cardEl) {
-  playSound('click');
-  cardEl.classList.add('shaking');
-  setTimeout(() => {
-    cardEl.classList.remove('shaking');
-    openMysteryModal(boxIndex);
-  }, 360);
-}
-
 function openMysteryModal(boxIndex) {
+  playSound('click');
   const box = mysteryBoxesData[boxIndex];
+  if (!box) return;
   activeMysteryBox = boxIndex;
 
   const modal = document.getElementById('mysteryModalBackdrop');
   const titleEl = document.getElementById('mysteryModalTitle');
-  const perkEl = document.getElementById('mysterySurpriseBanner');
   const diffEl = document.getElementById('mysteryModalDiff');
   const qEl = document.getElementById('mysteryModalQ');
   const optEl = document.getElementById('mysteryModalOptions');
   const fbEl = document.getElementById('mysteryModalFeedback');
 
   if (titleEl) titleEl.innerText = box.title;
-  if (perkEl) perkEl.innerText = `✨ Kejutan Terungkap: ${box.perk}`;
   if (diffEl) diffEl.innerText = `Tingkat: ${box.diff} • Hadiah: ${box.xpReward} XP`;
   if (qEl) qEl.innerText = box.question;
-  if (fbEl) fbEl.style.display = 'none';
+  if (fbEl) {
+    fbEl.style.display = 'none';
+    fbEl.innerHTML = '';
+  }
 
   if (optEl) {
     optEl.innerHTML = '';
@@ -1954,6 +1170,8 @@ function openMysteryModal(boxIndex) {
 
 function solveMysteryBox(optIdx, btnEl) {
   const box = mysteryBoxesData[activeMysteryBox];
+  if (!box) return;
+
   const buttons = document.querySelectorAll('#mysteryModalOptions button');
   const fbEl = document.getElementById('mysteryModalFeedback');
 
@@ -1965,37 +1183,24 @@ function solveMysteryBox(optIdx, btnEl) {
     appState.mysteryBoxesOpened[activeMysteryBox] = true;
     appState.gamesPlayed.mystery = true;
     awardXP(box.xpReward, `mystery_box_${activeMysteryBox}`, `Mystery ${box.title}`);
-    if (appState.mysteryBoxesOpened.every(Boolean)) {
-      spawnConfetti(60);
-      showToast('Semua 6 Peti Misteri Terbuka! Hebat!', '👑');
-    }
 
     if (fbEl) {
       fbEl.style.display = 'block';
-      fbEl.style.background = '#ecfdf5';
-      fbEl.style.color = '#065f46';
-      fbEl.style.padding = '12px';
-      fbEl.style.borderRadius = '8px';
-      fbEl.style.marginTop = '12px';
+      fbEl.className = 'mystery-feedback success';
       fbEl.innerHTML = `<strong>Peti Berhasil Dibuka!</strong> ${box.exp}`;
     }
   } else {
     playSound('wrong');
-    btnEl.classList.add('wrong', 'shake-wrong');
-    buttons[box.correct].classList.add('correct');
+    btnEl.classList.add('wrong');
+    if (buttons[box.correct]) buttons[box.correct].classList.add('correct');
     if (fbEl) {
       fbEl.style.display = 'block';
-      fbEl.style.background = '#fef2f2';
-      fbEl.style.color = '#991b1b';
-      fbEl.style.padding = '12px';
-      fbEl.style.borderRadius = '8px';
-      fbEl.style.marginTop = '12px';
+      fbEl.className = 'mystery-feedback fail';
       fbEl.innerHTML = `<strong>Kunci Gagal.</strong> ${box.exp}`;
     }
   }
 
   renderMysteryBoxesGrid();
-  saveState();
   updateUI();
 }
 
@@ -2007,196 +1212,31 @@ function closeMysteryModal() {
 
 function resetMysteryBoxes() {
   playSound('click');
-  appState.mysteryBoxesOpened = [false, false, false, false, false, false];
-  mysteryOrder = [0, 1, 2, 3, 4, 5].sort(() => Math.random() - 0.5);
+  const total = mysteryBoxesData.length;
+  appState.mysteryBoxesOpened = new Array(total).fill(false);
   saveState();
   renderMysteryBoxesGrid();
-  updateUI();
-  showToast('Semua kotak misteri diacak & diatur ulang!', '🔀');
+  showToast('Semua kotak misteri berhasil diatur ulang!', '🔄');
 }
 
 // ==========================================================================
-// 8. FINAL MISSION (15 Soal Evaluasi Akhir Terstandar)
+// 9. FINAL MISSION (Evaluasi Akhir Terstandar SMA Kelas X)
 // ==========================================================================
-const finalExamQuestions = [
-  {
-    q: '1. Manakah di bawah ini yang merupakan pengertian paling tepat dari perdagangan internasional?',
-    options: [
-      'A. Transaksi jual beli barang dan jasa yang dilakukan antarpenduduk suatu negara dengan penduduk negara lain atas dasar kesepakatan bersama',
-      'B. Kegiatan konsumsi komoditas dalam negeri oleh masyarakat pedesaan dan perkotaan',
-      'C. Pembelian surat utang negara oleh Bank Indonesia untuk mengendalikan suku bunga',
-      'D. Pertukaran mata uang rupiah lama dengan rupiah emisi baru di pasar valas'
-    ],
-    correct: 0,
-    exp: 'Perdagangan internasional adalah proses pertukaran barang dan jasa yang melintasi batas-batas teritorial wilayah hukum kepabeanan antarnegara.'
-  },
-  {
-    q: '2. Tokoh ekonom klasik yang mengemukakan Teori Keunggulan Komparatif (Comparative Advantage) pada tahun 1817 adalah...',
-    options: [
-      'A. Adam Smith',
-      'B. David Ricardo',
-      'C. John Maynard Keynes',
-      'D. Alfred Marshall'
-    ],
-    correct: 1,
-    exp: 'David Ricardo mengemukakan teori keunggulan komparatif dalam bukunya On the Principles of Political Economy and Taxation.'
-  },
-  {
-    q: '3. Pajak yang dipungut atas barang impor dengan tujuan meningkatkan penerimaan kas negara serta melindungi produk domestik disebut...',
-    options: [
-      'A. Tarif atau Bea Masuk',
-      'B. Pajak Pertambahan Nilai Domestik',
-      'C. Subsidi Pembelian',
-      'D. Premi Risiko Usaha'
-    ],
-    correct: 0,
-    exp: 'Tarif/bea masuk dikenakan di pelabuhan pabean saat barang luar negeri tiba untuk menaikkan harga jualnya agar produk lokal terlindungi.'
-  },
-  {
-    q: '4. Pembatasan kuantitas fisik maksimum komoditas impor yang diperbolehkan masuk ke suatu negara dalam jangka waktu tertentu disebut...',
-    options: [
-      'A. Kuota Impor',
-      'B. Politik Dumping',
-      'C. Diskriminasi Harga',
-      'D. Devaluasi'
-    ],
-    correct: 0,
-    exp: 'Kuota impor membatasi volume fisik (tonase/unit) barang luar negeri untuk mencegah banjir pasokan di dalam negeri.'
-  },
-  {
-    q: '5. Kebijakan di mana produsen menjual produk di luar negeri dengan harga lebih murah daripada di pasar domestik dikenal sebagai...',
-    options: [
-      'A. Embargo',
-      'B. Kuota Impor',
-      'C. Politik Dumping',
-      'D. Tarif Preferensial'
-    ],
-    correct: 2,
-    exp: 'Dumping merupakan praktik diskriminasi harga internasional di mana harga ekspor sengaja dipatok lebih rendah dari harga domestik.'
-  },
-  {
-    q: '6. Bea Masuk Anti-Dumping (BMAD) diberlakukan oleh pemerintah bertujuan untuk...',
-    options: [
-      'A. Memberikan subsidi kepada importir luar negeri',
-      'B. Menetralkan efek kerugian industri lokal akibat produk impor yang dijual di bawah harga wajar',
-      'C. Menghilangkan seluruh pengawasan bea cukai di perbatasan laut',
-      'D. Mendorong masyarakat membeli barang impor sebanyak-banyaknya'
-    ],
-    correct: 1,
-    exp: 'BMAD adalah instrumen sah di bawah aturan WTO untuk mengembalikan level persaingan yang adil dari gempuran barang dumping.'
-  },
-  {
-    q: '7. Manakah berikut ini yang BUKAN merupakan sumber penerimaan devisa bagi negara Indonesia?',
-    options: [
-      'A. Ekspor minyak kelapa sawit (CPO) dan batu bara',
-      'B. Pengeluaran devisa untuk membayar pokok dan bunga utang luar negeri',
-      'C. Belanja wisatawan mancanegara yang berwisata ke destinasi Indonesia',
-      'D. Remitansi uang dari Tenaga Kerja Indonesia (TKI) di luar negeri'
-    ],
-    correct: 1,
-    exp: 'Pembayaran utang ke luar negeri adalah arus PENGELUARAN/PENGURANGAN devisa, bukan sumber penerimaan devisa.'
-  },
-  {
-    q: '8. Surat jaminan pembayaran yang dikeluarkan oleh bank pembuka (issuing bank) atas permintaan importir kepada eksportir disebut...',
-    options: [
-      'A. Letter of Credit (L/C)',
-      'B. Bill of Lading (B/L)',
-      'C. Wesel Tagih Domestik',
-      'D. Cek Mundur'
-    ],
-    correct: 0,
-    exp: 'Letter of Credit (L/C) adalah instrumen pembayaran paling aman karena pihak perbankan menjamin pelunasan jika syarat dokumen terpenuhi.'
-  },
-  {
-    q: '9. Jika nilai ekspor suatu negara lebih kecil daripada nilai impornya, kondisi neraca perdagangan negara tersebut dinamakan...',
-    options: [
-      'A. Surplus',
-      'B. Defisit',
-      'C. Seimbang Murni',
-      'D. Ekuilibrium Global'
-    ],
-    correct: 1,
-    exp: 'Defisit neraca perdagangan terjadi ketika nilai impor melampaui nilai ekspor (Impor > Ekspor).'
-  },
-  {
-    q: '10. Kebijakan pemerintah Indonesia melarang ekspor bijih nikel mentah ke luar negeri memiliki tujuan utama yaitu...',
-    options: [
-      'A. Mengurangi pasokan listrik di dalam negeri',
-      'B. Mendorong hilirisasi industri agar Indonesia mengekspor produk jadi/setengah jadi berharga tinggi',
-      'C. Memaksa negara mitra menghentikan hubungan diplomatik',
-      'D. Mengosongkan cadangan tambang mineral nasional'
-    ],
-    correct: 1,
-    exp: 'Hilirisasi nikel meningkatkan nilai tambah puluhan kali lipat, menyerap tenaga kerja lokal, dan menggenjot penerimaan pajak serta devisa.'
-  },
-  {
-    q: '11. Dampak negatif dari penerapan kebijakan proteksionisme tarif impor yang terlampau tinggi bagi konsumen adalah...',
-    options: [
-      'A. Konsumen harus membayar harga barang yang lebih mahal dan pilihan produk menjadi terbatas',
-      'B. Konsumen memperoleh barang berkualitas tinggi secara gratis',
-      'C. Pendapatan riil konsumen otomatis meningkat dua kali lipat',
-      'D. Daya beli masyarakat miskin terlindungi secara mutlak'
-    ],
-    correct: 0,
-    exp: 'Tarif tinggi mengerek harga barang impor dan produk pengganti lokal, sehingga surplus konsumen berkurang (<strong>consumer burden</strong>).'
-  },
-  {
-    q: '12. Bantuan finansial yang disalurkan pemerintah kepada produsen lokal agar mampu memasarkan produknya dengan harga murah di luar negeri disebut...',
-    options: [
-      'A. Kuota Impor',
-      'B. Subsidi Ekspor',
-      'C. Bea Keluar Fiskal',
-      'D. Pajak Penjualan'
-    ],
-    correct: 1,
-    exp: 'Subsidi ekspor meringankan ongkos produksi eksportir domestik sehingga mampu memenangkan persaingan di pasar internasional.'
-  },
-  {
-    q: '13. Hubungan perdagangan yang disepakati oleh dua negara secara langsung untuk memfasilitasi pertukaran barang disebut perdagangan...',
-    options: [
-      'A. Bilateral',
-      'B. Multilateral',
-      'C. Regional',
-      'D. Unilateral'
-    ],
-    correct: 0,
-    exp: 'Perdagangan bilateral melibatkan tepat dua negara mitra (misal: Indonesia dengan Jepang atau Indonesia dengan Australia).'
-  },
-  {
-    q: '14. Salah satu faktor pendorong terjadinya perdagangan internasional yang berkaitan dengan kondisi alamiah adalah...',
-    options: [
-      'A. Keseragaman iklim dan struktur tanah di semua benua',
-      'B. Perbedaan kekayaan Sumber Daya Alam (SDA) dan letak geografis',
-      'C. Kesamaan budaya dan selera masyarakat global',
-      'D. Penghapusan mata uang nasional di seluruh dunia'
-    ],
-    correct: 1,
-    exp: 'Perbedaan kekayaan alamiah (seperti rempah tropis di Indonesia vs gandum di subtropis) memicu kebutuhan saling menukar hasil bumi.'
-  },
-  {
-    q: '15. Manakah di bawah ini mata uang yang tergolong sebagai "Hard Currency" dalam cadangan devisa internasional?',
-    options: [
-      'A. Rupiah Indonesia dan Peso Filipina',
-      'B. US Dollar (USD) dan Euro (EUR)',
-      'C. Dong Vietnam dan Kip Laos',
-      'D. Kyat Myanmar dan Riel Kamboja'
-    ],
-    correct: 1,
-    exp: 'US Dollar dan Euro memiliki stabilitas tinggi dan diterima secara universal sebagai alat likuiditas pembayaran dunia.'
-  }
-];
-
-let examAnswers = {};
 let currentExamQIdx = 0;
+let examAnswers = {};
 
 function startFinalExam() {
   playSound('click');
   examAnswers = {};
   currentExamQIdx = 0;
 
-  document.getElementById('examIntroSection').style.display = 'none';
-  document.getElementById('examResultsCard').classList.remove('show');
-  document.getElementById('examActiveCard').style.display = 'block';
+  const intro = document.getElementById('examIntroSection');
+  const results = document.getElementById('examResultsCard');
+  const active = document.getElementById('examActiveCard');
+
+  if (intro) intro.style.display = 'none';
+  if (results) results.classList.remove('show');
+  if (active) active.style.display = 'block';
 
   renderExamQuestionPalette();
   renderExamCurrentQuestion();
@@ -2224,6 +1264,7 @@ function jumpToExamQuestion(idx) {
 }
 
 function renderExamCurrentQuestion() {
+  const totalQ = finalExamQuestions.length;
   const q = finalExamQuestions[currentExamQIdx];
   const qTextEl = document.getElementById('examQuestionText');
   const optListEl = document.getElementById('examOptionsList');
@@ -2233,14 +1274,14 @@ function renderExamCurrentQuestion() {
   const nextBtn = document.getElementById('examNextBtn');
   const submitBtn = document.getElementById('examSubmitBtn');
 
-  if (counterEl) counterEl.innerText = `Soal ${currentExamQIdx + 1} dari 15`;
-  if (barEl) barEl.style.width = `${((currentExamQIdx + 1) / 15) * 100}%`;
+  if (counterEl) counterEl.innerText = `Soal ${currentExamQIdx + 1} dari ${totalQ}`;
+  if (barEl) barEl.style.width = `${((currentExamQIdx + 1) / totalQ) * 100}%`;
   if (qTextEl) qTextEl.innerText = q.q;
 
   // Prev & Next Buttons state
   if (prevBtn) prevBtn.style.visibility = currentExamQIdx === 0 ? 'hidden' : 'visible';
-  if (nextBtn) nextBtn.style.display = currentExamQIdx === 14 ? 'none' : 'inline-flex';
-  if (submitBtn) submitBtn.style.display = currentExamQIdx === 14 ? 'inline-flex' : 'none';
+  if (nextBtn) nextBtn.style.display = currentExamQIdx === totalQ - 1 ? 'none' : 'inline-flex';
+  if (submitBtn) submitBtn.style.display = currentExamQIdx === totalQ - 1 ? 'inline-flex' : 'none';
 
   if (optListEl) {
     optListEl.innerHTML = '';
@@ -2277,7 +1318,7 @@ function examPrevQuestion() {
 }
 
 function examNextQuestion() {
-  if (currentExamQIdx < 14) {
+  if (currentExamQIdx < finalExamQuestions.length - 1) {
     playSound('click');
     currentExamQIdx++;
     renderExamQuestionPalette();
@@ -2287,14 +1328,15 @@ function examNextQuestion() {
 
 function submitFinalExam() {
   playSound('click');
+  const totalQ = finalExamQuestions.length;
   const answeredCount = Object.keys(examAnswers).length;
-  if (answeredCount < 15) {
-    if (!confirm(`Kamu baru menjawab ${answeredCount} dari 15 soal. Yakin ingin mengumpulkan ujian sekarang?`)) {
+  if (answeredCount < totalQ) {
+    if (!confirm(`Kamu baru menjawab ${answeredCount} dari ${totalQ} soal. Yakin ingin mengumpulkan ujian sekarang?`)) {
       return;
     }
   }
 
-  // Hitung Nilai: (Benar / 15) * 100
+  // Hitung Nilai: (Benar / totalQ) * 100
   let correctCount = 0;
   finalExamQuestions.forEach((q, idx) => {
     if (examAnswers[idx] === q.correct) {
@@ -2302,30 +1344,31 @@ function submitFinalExam() {
     }
   });
 
-  const finalScore = Math.round((correctCount / 15) * 100);
+  const finalScore = Math.round((correctCount / totalQ) * 100);
   appState.finalExamScore = finalScore;
 
-  // Award XP based on score
+  // Berikan XP sesuai perolehan nilai
   awardXP(finalScore * 2, 'final_exam_eval', 'Final Mission Evaluasi Akhir');
 
-  // Check Badges based on score
+  // Cek Badge & simpan
   checkBadges();
   saveState();
   updateUI();
 
-  // Show Results Card
+  // Tampilkan Hasil Ujian
   displayExamResults(correctCount, finalScore);
 }
 
 function displayExamResults(correctCount, score) {
   playSound('fanfare');
-  if (score >= 70) spawnConfetti(65);
-  document.getElementById('examActiveCard').style.display = 'none';
+  const activeCard = document.getElementById('examActiveCard');
   const resCard = document.getElementById('examResultsCard');
+  if (activeCard) activeCard.style.display = 'none';
   if (!resCard) return;
 
   resCard.classList.add('show');
-  document.getElementById('examScoreNumber').innerText = score;
+  const scoreNumEl = document.getElementById('examScoreNumber');
+  if (scoreNumEl) scoreNumEl.innerText = score;
 
   // Predikat & Badge Pill
   const pillEl = document.getElementById('examBadgeEarnedPill');
@@ -2335,31 +1378,31 @@ function displayExamResults(correctCount, score) {
   let badgeName = '';
   if (score >= 95) {
     badgeName = 'Master Trader 👑';
-    titleEl.innerText = 'Luar Biasa Sempurna!';
-    descEl.innerText = 'Penguasaan konsep perdagangan internasionalmu setara Menteri Perdagangan profesional.';
+    if (titleEl) titleEl.innerText = 'Luar Biasa Sempurna!';
+    if (descEl) descEl.innerText = 'Penguasaan konsep perdagangan internasionalmu setara Menteri Perdagangan profesional.';
   } else if (score >= 85) {
     badgeName = 'Gold Trader 🥇';
-    titleEl.innerText = 'Sangat Membanggakan!';
-    descEl.innerText = 'Kamu memahami seluruh regulasi, instrumen tarif, dan teori komparatif dengan sangat baik.';
+    if (titleEl) titleEl.innerText = 'Sangat Membanggakan!';
+    if (descEl) descEl.innerText = 'Kamu memahami seluruh regulasi, instrumen tarif, dan teori komparatif dengan sangat baik.';
   } else if (score >= 70) {
     badgeName = 'Silver Trader 🥈';
-    titleEl.innerText = 'Hasil Memuaskan!';
-    descEl.innerText = 'Sebagian besar materi ekonomi telah dikuasai dengan baik. Terus pertahankan prestasimu!';
+    if (titleEl) titleEl.innerText = 'Hasil Memuaskan!';
+    if (descEl) descEl.innerText = 'Sebagian besar materi ekonomi telah dikuasai dengan baik. Terus pertahankan prestasimu!';
   } else if (score >= 60) {
     badgeName = 'Bronze Trader 🥉';
-    titleEl.innerText = 'Cukup Baik!';
-    descEl.innerText = 'Kamu telah melewati batas ketuntasan minimum. Pelajari kembali materi modul untuk skor maksimal!';
+    if (titleEl) titleEl.innerText = 'Cukup Baik!';
+    if (descEl) descEl.innerText = 'Kamu telah melewati batas ketuntasan minimum. Pelajari kembali materi modul untuk skor maksimal!';
   } else {
     badgeName = 'Calon Diplomat Perlu Latihan 🌱';
-    titleEl.innerText = 'Perlu Pendalaman Materi';
-    descEl.innerText = 'Jangan patah semangat! Pelajari kembali Modul 1, 2, dan 3 lalu ulangi evaluasi akhir ini.';
+    if (titleEl) titleEl.innerText = 'Perlu Pendalaman Materi';
+    if (descEl) descEl.innerText = 'Jangan patah semangat! Pelajari kembali Modul 1, 2, dan 3 lalu ulangi evaluasi akhir ini.';
   }
 
   if (pillEl) {
     pillEl.innerHTML = `<span>Penghargaan:</span> <strong>${badgeName}</strong>`;
   }
 
-  // Render Detailed Review of all 15 questions
+  // Render Pembahasan Lengkap seluruh soal
   const reviewContainer = document.getElementById('examReviewList');
   if (reviewContainer) {
     reviewContainer.innerHTML = '';
@@ -2375,14 +1418,14 @@ function displayExamResults(correctCount, score) {
       item.className = `review-item ${isCorrect ? 'is-correct' : 'is-wrong'}`;
       item.innerHTML = `
         <div class="review-q-title">
-          <span style="font-weight: 800; color: ${isCorrect ? '#10b981' : '#ef4444'};">
+          <span style="font-weight: 800; color: ${isCorrect ? 'var(--emerald-success)' : 'var(--rose-danger)'};">
             ${isCorrect ? '✓ Benar' : '✗ Salah'}
-          </span> — ${q.q}
+          </span> — Soal ${idx + 1}: ${q.q}
         </div>
         <div class="review-detail">
           <p><strong>Jawaban Anda:</strong> ${userText}</p>
           ${!isCorrect ? `<p style="color: #065f46;"><strong>Kunci Jawaban:</strong> ${correctText}</p>` : ''}
-          <p style="margin-top: 6px; font-style: italic; color: #475569;"><strong>Pembahasan:</strong> ${q.exp}</p>
+          <p style="margin-top: 6px; font-style: italic; color: var(--slate-600);"><strong>Pembahasan:</strong> ${q.exp}</p>
         </div>
       `;
       reviewContainer.appendChild(item);
@@ -2394,58 +1437,55 @@ function displayExamResults(correctCount, score) {
 
 function retakeFinalExam() {
   playSound('click');
-  document.getElementById('examResultsCard').classList.remove('show');
+  const resCard = document.getElementById('examResultsCard');
+  if (resCard) resCard.classList.remove('show');
   startFinalExam();
 }
 
 // ==========================================================================
-// 9. EVENT LISTENERS & INITIALIZATION
+// 10. EVENT LISTENERS & INITIALIZATION
 // ==========================================================================
 document.addEventListener('DOMContentLoaded', () => {
   loadState();
 
-  // Set Sound Icon according to saved state
   const icon = document.getElementById('soundIcon');
   if (icon) {
     icon.innerText = appState.soundEnabled ? '🔊' : '🔇';
   }
 
-  // Initialize Default Views
+  // Inisialisasi tampilan default
   selectLabScenario('scen1');
   renderGame1Question();
   initTradeMatchingGame();
   renderTFStatement();
   renderMysteryBoxesGrid();
 
-  // Close modals when clicking backdrop
+  // Tutup modal jika mengklik area backdrop
   window.addEventListener('click', (e) => {
     if (e.target.classList.contains('modal-overlay')) {
       e.target.classList.remove('show');
     }
-    if (e.target.id === 'mysteryModalBackdrop') {
+    if (e.target.classList.contains('mystery-modal-backdrop')) {
+      e.target.classList.remove('show');
+    }
+    if (e.target.classList.contains('mobile-nav-backdrop')) {
+      const mobileNav = document.getElementById('mobileNavDrawer');
+      if (mobileNav) mobileNav.classList.remove('open');
       e.target.classList.remove('show');
     }
   });
 
-  // Keyboard shortcuts for Game 3 (True or False): B / ArrowLeft = Benar, S / ArrowRight = Salah
-  window.addEventListener('keydown', (e) => {
-    const chalView = document.getElementById('view-challenge');
-    const tfStage = document.getElementById('stage-tf');
-    const tfPlay = document.getElementById('tfPlayView');
-    if (!chalView?.classList.contains('active-view') || !tfStage?.classList.contains('active-game') || tfPlay?.style.display === 'none') {
-      return;
+  // Unlock AudioContext pada interaksi sentuh pertama di perangkat mobile
+  const unlockAudio = () => {
+    initAudio();
+    if (audioContext && audioContext.state === 'suspended') {
+      audioContext.resume();
     }
-    const key = e.key.toLowerCase();
-    if (!tfAnswered) {
-      if (key === 'b' || e.key === 'ArrowLeft') {
-        answerTF(true);
-      } else if (key === 's' || e.key === 'ArrowRight') {
-        answerTF(false);
-      }
-    } else if (e.key === 'Enter' && document.getElementById('tfNextBtn')?.style.display !== 'none') {
-      nextTF();
-    }
-  });
+    document.removeEventListener('click', unlockAudio);
+    document.removeEventListener('touchstart', unlockAudio);
+  };
+  document.addEventListener('click', unlockAudio, { passive: true });
+  document.addEventListener('touchstart', unlockAudio, { passive: true });
 
   console.log('TRADE QUEST: Misi Menjelajahi Dunia Perdagangan v2.0 Ready.');
 });
