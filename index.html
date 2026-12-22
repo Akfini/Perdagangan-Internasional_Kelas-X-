@@ -20,17 +20,17 @@
     <div class="container navbar">
       <!-- Brand Logo -->
       <div class="brand-logo" onclick="navigateTo('home')" title="Kembali ke Beranda">
-        <div class="logo-icon-wrap">
-          <!-- Ship & Globe SVG Icon -->
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"></circle>
-            <path d="M2 12h20"></path>
-            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-          </svg>
+        <div class="logo-icon-wrap undiksha-nav-wrap">
+          <img
+            src="https://upload.wikimedia.org/wikipedia/commons/0/09/Logo_undiksha.png"
+            alt="Logo Universitas Pendidikan Ganesha"
+            class="undiksha-logo-img undiksha-nav-logo"
+            onerror="handleUndikshaLogoError(this)"
+          >
         </div>
         <div class="brand-title">
           <span class="brand-name">TRADE <span>QUEST</span></span>
-          <span class="brand-sub">EKONOMI KELAS X SMA</span>
+          <span class="brand-sub">EKONOMI SMA • UNDIKSHA</span>
         </div>
       </div>
 
@@ -39,37 +39,37 @@
         <ul class="nav-links">
           <li class="nav-item">
             <button id="nav-home" class="active" onclick="navigateTo('home')">
-              <span></span> Beranda
+              <span>🏠</span> Beranda
             </button>
           </li>
           <li class="nav-item">
             <button id="nav-explore" onclick="navigateTo('explore')">
-              <span></span> Explore
+              <span>📖</span> Explore
             </button>
           </li>
           <li class="nav-item">
             <button id="nav-tradelab" onclick="navigateTo('tradelab')">
-              <span></span> Trade Lab
+              <span>⚖️</span> Trade Lab
             </button>
           </li>
           <li class="nav-item">
             <button id="nav-challenge" onclick="navigateTo('challenge')">
-              <span></span> Challenge Zone
+              <span>🎮</span> Challenge Zone
             </button>
           </li>
           <li class="nav-item">
             <button id="nav-finalmission" onclick="navigateTo('finalmission')">
-              <span></span> Final Mission
+              <span>🎯</span> Final Mission
             </button>
           </li>
           <li class="nav-item">
             <button id="nav-achievement" onclick="navigateTo('achievement')">
-              <span></span> Achievement
+              <span>🏆</span> Achievement
             </button>
           </li>
           <li class="nav-item">
             <button id="nav-profile" onclick="navigateTo('profile')">
-              <span></span> Profil Guru
+              <span>👩‍🏫</span> Profil Guru
             </button>
           </li>
         </ul>
@@ -89,7 +89,7 @@
         </button>
 
         <!-- Reset Button -->
-        <button class="icon-btn nav-reset-btn" onclick="openModal('resetModal')" title="Reset Progres Belajar">
+        <button class="icon-btn" onclick="openModal('resetModal')" title="Reset Progres Belajar">
           <span>🔄</span>
         </button>
 
@@ -109,10 +109,7 @@
       <button id="mob-finalmission" onclick="navigateTo('finalmission')">🎯 Final Mission (Evaluasi)</button>
       <button id="mob-achievement" onclick="navigateTo('achievement')">🏆 Achievement (10 Badges)</button>
       <button id="mob-profile" onclick="navigateTo('profile')">👩‍🏫 Profil Guru (Pengembang)</button>
-      <button class="mob-reset-btn" onclick="openModal('resetModal')">🔄 Reset Progres Belajar</button>
     </div>
-    <!-- Mobile Nav Backdrop -->
-    <div class="mobile-nav-backdrop" id="mobileNavBackdrop" onclick="toggleMobileNav()"></div>
   </header>
 
   <!-- ==========================================================================
@@ -125,97 +122,165 @@
          ======================================================================== -->
     <section id="view-home" class="page-view active-view">
       <!-- Hero Banner -->
-      <div class="hero-card">
+      <div class="hero-card hero-enhanced">
+        <div class="hero-glow-1"></div>
+        <div class="hero-glow-2"></div>
+        <div class="hero-grid-pattern"></div>
+
+        <!-- Institutional Top Strip with Official Undiksha Logo -->
+        <div class="hero-institution-bar">
+          <div class="hero-inst-left">
+            <div class="undiksha-badge-circle">
+              <img
+                src="https://upload.wikimedia.org/wikipedia/commons/0/09/Logo_undiksha.png"
+                alt="Logo Universitas Pendidikan Ganesha (UNDIKSHA)"
+                class="undiksha-logo-img"
+                onerror="handleUndikshaLogoError(this)"
+              >
+            </div>
+            <div>
+              <span class="inst-univ-name">Universitas Pendidikan Ganesha</span>
+              <span class="inst-dept-name">Jurusan Ekonomi dan Akuntansi • Prodi Pendidikan Ekonomi</span>
+            </div>
+          </div>
+          <div class="hero-curriculum-chip">
+            <span>📘</span> Kurikulum Merdeka • MPI Interaktif
+          </div>
+        </div>
         
         <div class="hero-grid">
-          <div>
+          <div class="hero-copy-col">
             <div class="hero-badge-pill">
               <span class="pulse-dot"></span>
-              Media Pembelajaran Interaktif (MPI)
+              Media Pembelajaran Interaktif • Ekonomi Perdagangan Internasional
             </div>
             <h1 class="hero-title">
-              Misi Menjelajahi <br>
-              <span class="highlight-gold">Dunia Perdagangan</span>
+              TRADE QUEST:<br>
+              <span class="highlight-gold">Misi Menjelajahi Dunia Perdagangan</span>
             </h1>
             <p class="hero-subtitle">
-              Selamat datang di <strong>TRADE QUEST</strong>! Masuki petualangan seru memahami konsep ekspor-impor, kebijakan tarif & proteksionisme, serta peran Indonesia dalam pasar global melalui simulasi kebijakan, game interaktif, dan tantangan misi berjenjang.
+              Masuki petualangan seru memahami <strong>ekspor-impor</strong>, <strong>9 teori perdagangan internasional</strong>, kebijakan tarif &amp; proteksionisme, serta peran Indonesia di pasar global lewat simulasi Menteri Perdagangan, <strong>4 game interaktif non-monoton</strong>, dan evaluasi lengkap!
             </p>
-            <div style="display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); padding: 6px 14px; border-radius: 9999px; font-size: 0.78rem; color: #fde68a; margin-bottom: 22px;">
-              <span>👩‍🏫</span> Disusun oleh: <strong>Akfini Gina Afafa</strong> (Universitas Pendidikan Ganesha)
+
+            <!-- Highlight Feature Chips -->
+            <div class="hero-mini-highlights">
+              <span class="mini-chip"><span>📚</span> 3 Modul + 9 Teori</span>
+              <span class="mini-chip"><span>🎥</span> Video YouTube</span>
+              <span class="mini-chip"><span>⚖️</span> Simulasi Menteri</span>
+              <span class="mini-chip"><span>🎮</span> 4 Game Seru</span>
+              <span class="mini-chip"><span>🏆</span> 10 Badge</span>
             </div>
+
+            <div class="hero-dev-strip">
+              <span>👩‍🏫</span> Pengembang: <strong>Akfini Gina Afafa</strong> (NIM: 2417011083)
+            </div>
+
             <div class="hero-cta-group">
-              <button class="btn btn-gold" onclick="navigateTo('explore')">
-                <span>🚀</span> Mulai Petualangan
+              <button class="btn btn-gold btn-cta-glow" onclick="navigateTo('explore')">
+                <span>🚀</span> Mulai Belajar
               </button>
-              <button class="btn btn-outline-white" onclick="navigateTo('tradelab')">
-                <span>🏛️</span> Ruang Simulasi Menteri
+              <button class="btn btn-outline-white" onclick="scrollToHomeSection('homeCpTpSection')">
+                <span>🎯</span> Lihat CP &amp; TP
               </button>
               <button class="btn btn-outline-white" onclick="navigateTo('challenge')">
-                <span>🎮</span> Mainkan Game Edukasi
+                <span>🎮</span> Challenge Zone
               </button>
-              <button class="btn btn-outline-white" onclick="navigateTo('profile')">
-                <span>👩‍🏫</span> Profil Guru
+              <button class="btn btn-outline-white" onclick="navigateTo('tradelab')">
+                <span>🏛️</span> Trade Lab
               </button>
             </div>
           </div>
 
-          <!-- Hero Vector Art: Cargo Ship, Shipping Containers & World Globe -->
+          <!-- Hero Vector Art: Animated Cargo Ship, Containers, Ports & Route -->
           <div class="hero-art-container">
+            <div class="hero-float-badge float-top-left">
+              <span>📦</span> Ekspor CPO &amp; Nikel
+            </div>
+            <div class="hero-float-badge float-bottom-right">
+              <span>💎</span> +100 XP / Modul
+            </div>
             <svg class="hero-art-svg" viewBox="0 0 500 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Subtle Drifting Clouds -->
+              <g class="anim-cloud-slow" opacity="0.22">
+                <ellipse cx="135" cy="95" rx="34" ry="12" fill="#e0f2fe"/>
+                <circle cx="122" cy="88" r="13" fill="#e0f2fe"/>
+                <circle cx="145" cy="86" r="16" fill="#e0f2fe"/>
+              </g>
+              <g class="anim-cloud-fast" opacity="0.16">
+                <ellipse cx="365" cy="70" rx="28" ry="10" fill="#e0f2fe"/>
+                <circle cx="356" cy="64" r="11" fill="#e0f2fe"/>
+                <circle cx="375" cy="63" r="12" fill="#e0f2fe"/>
+              </g>
+
               <!-- World Map Background Dot Grid & Arcs -->
-              <circle cx="250" cy="200" r="160" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="4 6" opacity="0.4"/>
+              <circle cx="250" cy="200" r="160" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="4 6" opacity="0.45"/>
               <ellipse cx="250" cy="200" rx="160" ry="60" stroke="#38bdf8" stroke-width="1" stroke-dasharray="3 5" opacity="0.4"/>
-              <path d="M90 200 C 150 120, 350 120, 410 200" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 4" opacity="0.6"/>
+              <path d="M90 200 C 150 110, 350 110, 410 200" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="7 5" opacity="0.75" class="anim-dash-route"/>
+              <!-- Port Ping Nodes -->
+              <circle cx="90" cy="200" r="5" fill="#fbbf24" class="anim-ping-node"/>
+              <circle cx="410" cy="200" r="5" fill="#38bdf8" class="anim-ping-node"/>
               
-              <!-- Sea Waves -->
-              <path d="M30 330 C 80 315, 120 340, 180 325 C 240 310, 300 340, 360 325 C 420 310, 460 335, 480 330 L 480 390 L 30 390 Z" fill="#0f2744" opacity="0.9"/>
-              <path d="M10 345 C 70 330, 130 355, 200 340 C 270 325, 340 355, 410 340 C 450 330, 480 345, 500 340 L 500 395 L 10 395 Z" fill="#143154"/>
+              <!-- Sea Waves Back -->
+              <path d="M20 332 C 80 315, 120 342, 180 326 C 240 310, 300 342, 360 326 C 420 310, 460 336, 488 330 L 488 395 L 20 395 Z" fill="#0f2744" opacity="0.92" class="anim-wave-back"/>
+
+              <!-- Animated Cargo Ship Group -->
+              <g class="anim-ship-bob">
+                <!-- Cargo Ship Hull -->
+                <path d="M110 280 L 140 330 L 370 330 L 410 280 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+                <path d="M110 280 L 410 280 L 390 260 L 130 260 Z" fill="#334155"/>
+                <line x1="125" y1="300" x2="395" y2="300" stroke="#f59e0b" stroke-width="2" opacity="0.7"/>
+                <rect x="330" y="210" width="55" height="50" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+                <rect x="345" y="222" width="25" height="12" rx="2" fill="#38bdf8"/>
+                <rect x="345" y="242" width="12" height="10" rx="1" fill="#0d233e"/>
+                <!-- Smokestack -->
+                <rect x="366" y="190" width="12" height="20" rx="2" fill="#ef4444"/>
+                <rect x="366" y="195" width="12" height="5" fill="#fbbf24"/>
+                <!-- Radar Antenna -->
+                <line x1="348" y1="210" x2="348" y2="180" stroke="#f59e0b" stroke-width="2"/>
+                <circle cx="348" cy="178" r="3.5" fill="#fbbf24"/>
+
+                <!-- Stacked Cargo Containers (Colorful: Blue, Gold, Red, Green) -->
+                <rect x="150" y="235" width="50" height="25" rx="3" fill="#2563eb" stroke="#1d4ed8" stroke-width="1.5"/>
+                <line x1="160" y1="235" x2="160" y2="260" stroke="#1d4ed8" stroke-width="1"/>
+                <line x1="170" y1="235" x2="170" y2="260" stroke="#1d4ed8" stroke-width="1"/>
+                <line x1="180" y1="235" x2="180" y2="260" stroke="#1d4ed8" stroke-width="1"/>
+                <line x1="190" y1="235" x2="190" y2="260" stroke="#1d4ed8" stroke-width="1"/>
+
+                <rect x="205" y="235" width="50" height="25" rx="3" fill="#f59e0b" stroke="#d97706" stroke-width="1.5"/>
+                <line x1="215" y1="235" x2="215" y2="260" stroke="#d97706" stroke-width="1"/>
+                <line x1="225" y1="235" x2="225" y2="260" stroke="#d97706" stroke-width="1"/>
+                <line x1="235" y1="235" x2="235" y2="260" stroke="#d97706" stroke-width="1"/>
+                <line x1="245" y1="235" x2="245" y2="260" stroke="#d97706" stroke-width="1"/>
+
+                <rect x="260" y="235" width="50" height="25" rx="3" fill="#10b981" stroke="#059669" stroke-width="1.5"/>
+                <line x1="270" y1="235" x2="270" y2="260" stroke="#059669" stroke-width="1"/>
+                <line x1="280" y1="235" x2="280" y2="260" stroke="#059669" stroke-width="1"/>
+                <line x1="290" y1="235" x2="290" y2="260" stroke="#059669" stroke-width="1"/>
+                <line x1="300" y1="235" x2="300" y2="260" stroke="#059669" stroke-width="1"/>
+
+                <rect x="175" y="208" width="50" height="25" rx="3" fill="#ef4444" stroke="#dc2626" stroke-width="1.5"/>
+                <line x1="185" y1="208" x2="185" y2="233" stroke="#dc2626" stroke-width="1"/>
+                <line x1="195" y1="208" x2="195" y2="233" stroke="#dc2626" stroke-width="1"/>
+                <line x1="205" y1="208" x2="205" y2="233" stroke="#dc2626" stroke-width="1"/>
+                <line x1="215" y1="208" x2="215" y2="233" stroke="#dc2626" stroke-width="1"/>
+
+                <rect x="230" y="208" width="50" height="25" rx="3" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>
+                <line x1="240" y1="208" x2="240" y2="233" stroke="#0284c7" stroke-width="1"/>
+                <line x1="250" y1="208" x2="250" y2="233" stroke="#0284c7" stroke-width="1"/>
+                <line x1="260" y1="208" x2="260" y2="233" stroke="#0284c7" stroke-width="1"/>
+                <line x1="270" y1="208" x2="270" y2="233" stroke="#0284c7" stroke-width="1"/>
+
+                <!-- Tiny Crane Mast -->
+                <rect x="132" y="218" width="6" height="42" fill="#fbbf24"/>
+                <line x1="135" y1="222" x2="175" y2="202" stroke="#fbbf24" stroke-width="2.5"/>
+              </g>
+
+              <!-- Sea Waves Front -->
+              <path d="M10 345 C 70 330, 130 355, 200 340 C 270 325, 340 355, 410 340 C 450 330, 480 345, 500 340 L 500 395 L 10 395 Z" fill="#143154" class="anim-wave-front"/>
               <path d="M0 365 C 60 350, 140 370, 220 355 C 300 340, 380 370, 460 355 C 480 350, 500 360, 510 358 L 510 400 L 0 400 Z" fill="#071527"/>
 
-              <!-- Cargo Ship Hull -->
-              <path d="M110 280 L 140 330 L 370 330 L 410 280 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
-              <path d="M110 280 L 410 280 L 390 260 L 130 260 Z" fill="#334155"/>
-              <rect x="330" y="210" width="55" height="50" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-              <rect x="345" y="222" width="25" height="12" rx="2" fill="#38bdf8"/>
-              <!-- Radar Antenna -->
-              <line x1="358" y1="210" x2="358" y2="185" stroke="#f59e0b" stroke-width="2"/>
-              <circle cx="358" cy="183" r="3" fill="#f59e0b"/>
-
-              <!-- Stacked Cargo Containers (Colorful: Blue, Gold, Red, Green) -->
-              <!-- Layer 1 -->
-              <rect x="150" y="235" width="50" height="25" rx="3" fill="#2563eb" stroke="#1d4ed8" stroke-width="1.5"/>
-              <line x1="160" y1="235" x2="160" y2="260" stroke="#1d4ed8" stroke-width="1"/>
-              <line x1="170" y1="235" x2="170" y2="260" stroke="#1d4ed8" stroke-width="1"/>
-              <line x1="180" y1="235" x2="180" y2="260" stroke="#1d4ed8" stroke-width="1"/>
-              <line x1="190" y1="235" x2="190" y2="260" stroke="#1d4ed8" stroke-width="1"/>
-
-              <rect x="205" y="235" width="50" height="25" rx="3" fill="#f59e0b" stroke="#d97706" stroke-width="1.5"/>
-              <line x1="215" y1="235" x2="215" y2="260" stroke="#d97706" stroke-width="1"/>
-              <line x1="225" y1="235" x2="225" y2="260" stroke="#d97706" stroke-width="1"/>
-              <line x1="235" y1="235" x2="235" y2="260" stroke="#d97706" stroke-width="1"/>
-              <line x1="245" y1="235" x2="245" y2="260" stroke="#d97706" stroke-width="1"/>
-
-              <rect x="260" y="235" width="50" height="25" rx="3" fill="#10b981" stroke="#059669" stroke-width="1.5"/>
-              <line x1="270" y1="235" x2="270" y2="260" stroke="#059669" stroke-width="1"/>
-              <line x1="280" y1="235" x2="280" y2="260" stroke="#059669" stroke-width="1"/>
-              <line x1="290" y1="235" x2="290" y2="260" stroke="#059669" stroke-width="1"/>
-              <line x1="300" y1="235" x2="300" y2="260" stroke="#059669" stroke-width="1"/>
-
-              <!-- Layer 2 -->
-              <rect x="175" y="208" width="50" height="25" rx="3" fill="#ef4444" stroke="#dc2626" stroke-width="1.5"/>
-              <line x1="185" y1="208" x2="185" y2="233" stroke="#dc2626" stroke-width="1"/>
-              <line x1="195" y1="208" x2="195" y2="233" stroke="#dc2626" stroke-width="1"/>
-              <line x1="205" y1="208" x2="205" y2="233" stroke="#dc2626" stroke-width="1"/>
-              <line x1="215" y1="208" x2="215" y2="233" stroke="#dc2626" stroke-width="1"/>
-
-              <rect x="230" y="208" width="50" height="25" rx="3" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>
-              <line x1="240" y1="208" x2="240" y2="233" stroke="#0284c7" stroke-width="1"/>
-              <line x1="250" y1="208" x2="250" y2="233" stroke="#0284c7" stroke-width="1"/>
-              <line x1="260" y1="208" x2="260" y2="233" stroke="#0284c7" stroke-width="1"/>
-              <line x1="270" y1="208" x2="270" y2="233" stroke="#0284c7" stroke-width="1"/>
-
               <!-- Floating Compass Rose Symbol -->
-              <g transform="translate(80, 80)">
+              <g transform="translate(76, 78)" class="anim-compass-sway">
                 <circle cx="0" cy="0" r="28" fill="#143154" stroke="#f59e0b" stroke-width="2"/>
                 <polygon points="0,-22 6,-6 22,0 6,6 0,22 -6,6 -22,0 -6,-6" fill="#f59e0b"/>
                 <polygon points="0,-22 6,-6 0,0 -6,-6" fill="#ffffff"/>
@@ -224,8 +289,8 @@
               </g>
 
               <!-- Trade Arrow Arc -->
-              <path d="M370 140 A 100 80 0 0 1 430 230" stroke="#38bdf8" stroke-width="3" fill="none" stroke-dasharray="8 6"/>
-              <polygon points="430,230 436,215 422,220" fill="#38bdf8"/>
+              <path d="M370 135 A 100 80 0 0 1 430 225" stroke="#38bdf8" stroke-width="3" fill="none" stroke-dasharray="8 6" class="anim-dash-route"/>
+              <polygon points="430,225 436,210 422,215" fill="#38bdf8"/>
             </svg>
           </div>
         </div>
@@ -234,7 +299,7 @@
       <!-- User Progress Overview Card -->
       <div class="progress-summary-card">
         <div class="progress-info">
-          <h4>Progres Belajar Mandiri</h4>
+          <h4><span>📊</span> Progres Belajar Mandiri</h4>
           <p>Selesaikan seluruh modul, simulasi Trade Lab, permainan edukasi, dan ujian akhir untuk mencapai predikat <strong>Master Trader</strong>.</p>
           <div class="progress-bar-container">
             <div id="homeProgressBar" class="progress-bar-fill"></div>
@@ -261,44 +326,231 @@
         </div>
       </div>
 
-      <!-- Petunjuk Penggunaan MPI (Instructions) -->
-      <div class="instructions-card">
-        <h3>Petunjuk Penggunaan Media Pembelajaran</h3>
-        <div class="guide-steps">
-          <div class="guide-step-item">
-            <div class="step-num">1</div>
-            <h5>Pelajari Explore</h5>
-            <p>Pahami konsep di 3 Modul interaktif yang dilengkapi studi kasus komoditas Indonesia, infografis, dan kuis mini.</p>
+      <!-- Interactive Learning Journey Roadmap -->
+      <div class="journey-roadmap-card">
+        <div class="journey-head">
+          <div>
+            <span class="section-tag">Peta Perjalanan Belajar</span>
+            <h3>Alur Misi TRADE QUEST</h3>
           </div>
-          <div class="guide-step-item">
-            <div class="step-num">2</div>
-            <h5>Simulasi Trade Lab</h5>
-            <p>Berperanlah sebagai Menteri Perdagangan RI untuk mengatasi 4 krisis ekonomi nyata dan amati dampaknya.</p>
+          <span class="journey-sub">Ikuti urutan misi di bawah ini dari awal hingga meraih predikat Master Trader</span>
+        </div>
+        <div class="journey-steps-track">
+          <button class="journey-node" onclick="scrollToHomeSection('homeCpTpSection')">
+            <span class="j-num">1</span>
+            <span class="j-icon">🎯</span>
+            <strong>CP &amp; TP</strong>
+            <small>Target Belajar</small>
+          </button>
+          <div class="journey-connector"></div>
+          <button class="journey-node" onclick="navigateTo('explore')">
+            <span class="j-num">2</span>
+            <span class="j-icon">📖</span>
+            <strong>Explore</strong>
+            <small class="j-tag-formatif">Formatif</small>
+          </button>
+          <div class="journey-connector"></div>
+          <button class="journey-node" onclick="navigateTo('tradelab')">
+            <span class="j-num">3</span>
+            <span class="j-icon">⚖️</span>
+            <strong>Trade Lab</strong>
+            <small class="j-tag-formatif">Formatif</small>
+          </button>
+          <div class="journey-connector"></div>
+          <button class="journey-node" onclick="navigateTo('challenge')">
+            <span class="j-num">4</span>
+            <span class="j-icon">🎮</span>
+            <strong>Challenge</strong>
+            <small class="j-tag-formatif">Formatif</small>
+          </button>
+          <div class="journey-connector"></div>
+          <button class="journey-node" onclick="navigateTo('finalmission')">
+            <span class="j-num">5</span>
+            <span class="j-icon">🏆</span>
+            <strong>Final Mission</strong>
+            <small class="j-tag-sumatif">Sumatif</small>
+          </button>
+        </div>
+      </div>
+
+      <!-- ======================================================================
+           CAPAIAN PEMBELAJARAN (CP) & TUJUAN PEMBELAJARAN (TP)
+           ====================================================================== -->
+      <div class="cptp-section-card" id="homeCpTpSection">
+        <div class="cptp-header">
+          <div>
+            <span class="section-tag">Perangkat Kurikulum • Kurikulum Merdeka</span>
+            <h3><span>🎯</span> Capaian Pembelajaran (CP) &amp; Tujuan Pembelajaran (TP)</h3>
+            <p>Landasan kompetensi pembelajaran Ekonomi materi <strong>Perdagangan Internasional</strong> agar siswa memahami arah dan target belajar secara jelas.</p>
           </div>
-          <div class="guide-step-item">
-            <div class="step-num">3</div>
-            <h5>Tantangan Game</h5>
-            <p>Uji refleks dan logika di Challenge Zone melalui 4 variasi permainan (Tebak Kebijakan, Matching, T/F, Mystery Box).</p>
+          <div class="undiksha-seal-mini">
+            <img
+              src="https://upload.wikimedia.org/wikipedia/commons/0/09/Logo_undiksha.png"
+              alt="Logo Undiksha"
+              class="undiksha-logo-img"
+              onerror="handleUndikshaLogoError(this)"
+            >
           </div>
-          <div class="guide-step-item">
-            <div class="step-num">4</div>
-            <h5>Ujian & Koleksi Badge</h5>
-            <p>Kerjakan 20 soal Final Mission untuk membuktikan skormu dan kumpulkan 10 badge kehormatan di menu Achievement!</p>
+        </div>
+
+        <div class="cptp-grid">
+          <!-- Capaian Pembelajaran (CP) Box -->
+          <div class="cp-box">
+            <div class="cp-box-header">
+              <span class="cp-icon-badge">📜</span>
+              <div>
+                <h4>Capaian Pembelajaran (CP)</h4>
+                <small>Mata Pelajaran Ekonomi • Perdagangan Internasional</small>
+              </div>
+            </div>
+            <p class="cp-main-text">
+              Pada akhir pembelajaran, peserta didik mampu <strong>memahami dan menganalisis konsep dasar, faktor pendorong, teori-teori, instrumen kebijakan, serta dampak perdagangan internasional</strong> terhadap produsen, konsumen, pemerintah, neraca perdagangan, dan perekonomian Indonesia dalam konteks global secara kritis, kreatif, dan bertanggung jawab.
+            </p>
+            <div class="cp-note-box">
+              <strong>ℹ️ Catatan Kurikulum:</strong> Pada Kurikulum Merdeka, topik <em>Perdagangan / Ekonomi Internasional</em> berada pada rumpun penguatan konsep ekonomi internasional (jembatan pengenalan di Kelas X SMA / pendalaman Fase F). Media ini disusun terstruktur agar mudah dipahami siswa SMA.
+            </div>
+          </div>
+
+          <!-- Tujuan Pembelajaran (TP) Box -->
+          <div class="tp-box">
+            <div class="cp-box-header">
+              <span class="tp-icon-badge">✅</span>
+              <div>
+                <h4>Tujuan Pembelajaran (TP)</h4>
+                <small>6 Indikator Ketercapaian Kompetensi</small>
+              </div>
+            </div>
+            <ul class="tp-list">
+              <li>
+                <span class="tp-num">TP 1</span>
+                <span><strong>Menjelaskan</strong> pengertian, ruang lingkup (ekspor &amp; impor), manfaat, serta faktor pendorong terjadinya perdagangan internasional.</span>
+              </li>
+              <li>
+                <span class="tp-num">TP 2</span>
+                <span><strong>Membandingkan</strong> 9 teori perdagangan internasional mulai dari Merkantilisme, Klasik (Keunggulan Mutlak &amp; Komparatif), hingga Teori Modern.</span>
+              </li>
+              <li>
+                <span class="tp-num">TP 3</span>
+                <span><strong>Mengidentifikasi</strong> instrumen kebijakan perdagangan internasional (tarif, kuota impor, subsidi ekspor, larangan ekspor/impor, dumping, BMAD, premi, dan diskriminasi harga).</span>
+              </li>
+              <li>
+                <span class="tp-num">TP 4</span>
+                <span><strong>Menganalisis</strong> dampak positif dan negatif kebijakan proteksionisme maupun perdagangan bebas terhadap produsen, konsumen, pemerintah, ekspor, dan impor.</span>
+              </li>
+              <li>
+                <span class="tp-num">TP 5</span>
+                <span><strong>Mengevaluasi</strong> keputusan kebijakan strategis pada studi kasus nyata Indonesia melalui simulasi Menteri Perdagangan di <em>Trade Lab</em>.</span>
+              </li>
+              <li>
+                <span class="tp-num">TP 6</span>
+                <span><strong>Membuktikan</strong> penguasaan materi secara menyeluruh melalui permainan edukatif (<em>Asesmen Formatif</em>) dan evaluasi akhir 15 soal (<em>Asesmen Sumatif</em>).</span>
+              </li>
+            </ul>
           </div>
         </div>
       </div>
 
-      <!-- Quick Navigation Cards to 4 Main Areas -->
+      <!-- ======================================================================
+           KETERANGAN ASESMEN FORMATIF & ASESMEN SUMATIF
+           ====================================================================== -->
+      <div class="assessment-overview-card" id="homeAssessmentSection">
+        <div class="assessment-head">
+          <span class="section-tag">Transparansi Penilaian</span>
+          <h3><span>📝</span> Keterangan Asesmen Formatif &amp; Asesmen Sumatif</h3>
+          <p>Ketahui perbedaan fungsi penilaian yang terdapat di dalam media pembelajaran <strong>TRADE QUEST</strong> ini:</p>
+        </div>
+
+        <div class="assessment-grid">
+          <!-- Formatif Card -->
+          <div class="assess-card assess-formatif">
+            <div class="assess-top-row">
+              <span class="assess-pill pill-formatif">● Asesmen Formatif</span>
+              <span class="assess-en">Assessment for &amp; as Learning</span>
+            </div>
+            <h4>Pemantauan Progres &amp; Umpan Balik Belajar</h4>
+            <p class="assess-desc">
+              Dilakukan <strong>selama proses pembelajaran berlangsung</strong> untuk mengetahui sejauh mana siswa memahami materi, melatih penalaran, dan memberikan umpan balik langsung tanpa menghukum nilai akhir.
+            </p>
+            <div class="assess-components">
+              <h5>Termasuk di dalam MPI ini:</h5>
+              <ul>
+                <li><span>⚡</span> <strong>Mini Kuis Modul 1, 2, 3</strong> (Menu Explore) — umpan balik instan +30 XP</li>
+                <li><span>⚖️</span> <strong>Simulasi Kebijakan</strong> (Menu Trade Lab) — analisis 4 skenario Menteri RI</li>
+                <li><span>🎮</span> <strong>4 Game Interaktif</strong> (Menu Challenge Zone) — latihan seru, streak, timer &amp; pembahasan</li>
+              </ul>
+            </div>
+            <div class="assess-footer-meta">
+              <span><strong>Sifat:</strong> Latihan &amp; refleksi (dapat diulang)</span>
+              <span><strong>Reward:</strong> XP &amp; Badge Aktivitas</span>
+            </div>
+          </div>
+
+          <!-- Sumatif Card -->
+          <div class="assess-card assess-sumatif">
+            <div class="assess-top-row">
+              <span class="assess-pill pill-sumatif">● Asesmen Sumatif</span>
+              <span class="assess-en">Assessment of Learning</span>
+            </div>
+            <h4>Evaluasi Akhir Ketercapaian Tujuan Pembelajaran</h4>
+            <p class="assess-desc">
+              Dilakukan <strong>di akhir rangkaian pembelajaran</strong> untuk mengukur secara kuantitatif tingkat penguasaan kompetensi siswa terhadap seluruh Capaian &amp; Tujuan Pembelajaran (TP 1–TP 6).
+            </p>
+            <div class="assess-components">
+              <h5>Termasuk di dalam MPI ini:</h5>
+              <ul>
+                <li><span>🎯</span> <strong>Final Mission (15 Soal PG)</strong> — opsi A, B, C, D berstandar kurikulum</li>
+                <li><span>🧮</span> <strong>Rumus Nilai:</strong> <code>(Jawaban Benar ÷ 15) × 100</code></li>
+                <li><span>📜</span> <strong>Ulasan Lengkap:</strong> Kunci jawaban &amp; pembahasan seluruh 15 soal</li>
+              </ul>
+            </div>
+            <div class="assess-footer-meta">
+              <span><strong>Batas Tuntas (KKTP):</strong> Nilai ≥ 70</span>
+              <span><strong>Predikat:</strong> Bronze / Silver / Gold / Master Trader</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Petunjuk Penggunaan MPI (Instructions) -->
+      <div class="instructions-card">
+        <h3><span>💡</span> Petunjuk Penggunaan Media Pembelajaran</h3>
+        <div class="guide-steps">
+          <div class="guide-step-item">
+            <div class="step-num">1</div>
+            <h5>Pelajari Explore</h5>
+            <p>Pahami konsep di 3 Modul interaktif yang dilengkapi studi kasus komoditas Indonesia, video YouTube, dan kuis mini (Formatif).</p>
+          </div>
+          <div class="guide-step-item">
+            <div class="step-num">2</div>
+            <h5>Simulasi Trade Lab</h5>
+            <p>Berperanlah sebagai Menteri Perdagangan RI untuk mengatasi 4 krisis ekonomi nyata dan amati dampaknya (Formatif).</p>
+          </div>
+          <div class="guide-step-item">
+            <div class="step-num">3</div>
+            <h5>Tantangan Game</h5>
+            <p>Uji refleks dan logika di Challenge Zone melalui 4 game bervariasi dengan timer, combo, lifeline, dan kejutan peti (Formatif).</p>
+          </div>
+          <div class="guide-step-item">
+            <div class="step-num">4</div>
+            <h5>Ujian &amp; Koleksi Badge</h5>
+            <p>Kerjakan 15 soal Final Mission (Sumatif) untuk meraih nilai akhir dan kumpulkan 10 badge kehormatan di menu Achievement!</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Navigation Cards -->
       <div class="home-features-grid">
         <div class="feature-nav-card" onclick="navigateTo('explore')">
           <div class="feature-icon-box icon-blue">📖</div>
+          <span class="mini-assess-tag tag-form">Formatif</span>
           <h4>Explore Materi</h4>
-          <p>Pelajari definisi, teori keunggulan mutlak & komparatif, instrumen proteksi tarif/kuota, dan dampaknya.</p>
+          <p>Pelajari definisi, 9 teori perdagangan, video YouTube, instrumen proteksi tarif/kuota, dan dampaknya.</p>
           <span class="card-action-link">Buka Materi &rarr;</span>
         </div>
 
         <div class="feature-nav-card" onclick="navigateTo('tradelab')">
           <div class="feature-icon-box icon-navy">⚖️</div>
+          <span class="mini-assess-tag tag-form">Formatif</span>
           <h4>Trade Lab Simulator</h4>
           <p>Uji keputusan strategismu dalam menghadapi dumping baja, krisis pangan beras, dan serbuan impor tekstil.</p>
           <span class="card-action-link">Masuk Lab &rarr;</span>
@@ -306,15 +558,17 @@
 
         <div class="feature-nav-card" onclick="navigateTo('challenge')">
           <div class="feature-icon-box icon-gold">🎮</div>
+          <span class="mini-assess-tag tag-form">Formatif</span>
           <h4>Challenge Zone</h4>
-          <p>Mainkan 4 game edukasi bertempo dinamis untuk mengasah wawasan ekonomi sambil mengumpulkan XP.</p>
+          <p>Mainkan 4 game variatif (50:50 lifeline, speed matching, mode cepat 15 detik, &amp; peti kejutan) sambil kumpulkan XP.</p>
           <span class="card-action-link">Mulai Bermain &rarr;</span>
         </div>
 
         <div class="feature-nav-card" onclick="navigateTo('finalmission')">
           <div class="feature-icon-box icon-green">🎯</div>
+          <span class="mini-assess-tag tag-sum">Sumatif</span>
           <h4>Final Mission</h4>
-          <p>20 soal pilihan ganda evaluasi akhir komprehensif berstandar HOTS dengan pembahasan mendalam.</p>
+          <p>15 soal pilihan ganda evaluasi akhir komprehensif dengan pembahasan mendalam dan predikat Trader.</p>
           <span class="card-action-link">Mulai Ujian &rarr;</span>
         </div>
 
@@ -332,9 +586,12 @@
          ======================================================================== -->
     <section id="view-explore" class="page-view">
       <div class="section-head">
-        <span class="section-tag">Modul Interaktif & Multimedia</span>
+        <div class="section-tags-row">
+          <span class="section-tag">Modul Interaktif &amp; Multimedia</span>
+          <span class="assess-pill pill-formatif-solid">● Mini Kuis: Asesmen Formatif</span>
+        </div>
         <h2 class="section-title">Eksplorasi Perdagangan Internasional</h2>
-        <p class="section-desc">Pilih modul di bawah ini untuk mempelajari konsep dasar, video YouTube interaktif, teori perdagangan klasik hingga modern, instrumen proteksi, dan studi kasus Indonesia.</p>
+        <p class="section-desc">Pilih modul di bawah ini untuk mempelajari konsep dasar, video YouTube interaktif, 9 teori perdagangan klasik hingga modern, instrumen proteksi, dan studi kasus Indonesia. <a href="#homeCpTpSection" class="inline-cptp-link" onclick="event.preventDefault(); navigateTo('home'); setTimeout(() => scrollToHomeSection('homeCpTpSection'), 120);">Lihat CP &amp; TP &rarr;</a></p>
       </div>
 
       <!-- Modul Tabs Switcher (3 Modul + 1 Video YouTube Interaktif) -->
@@ -369,7 +626,7 @@
         </div>
 
         <div class="content-block">
-          <h4>1. Hakikat Perdagangan Internasional</h4>
+          <h4><span>🌐</span> 1. Hakikat Perdagangan Internasional</h4>
           <p>
             Tidak ada satu pun negara di dunia yang mampu memenuhi seluruh kebutuhan penduduknya secara mandiri tanpa berinteraksi dengan bangsa lain. <strong>Perdagangan Internasional</strong> adalah aktivitas perdagangan atau pertukaran barang dan jasa yang dilakukan oleh penduduk suatu negara dengan penduduk negara lain atas dasar kesepakatan bersama yang saling menguntungkan.
           </p>
@@ -403,7 +660,7 @@
         </div>
 
         <div class="content-block">
-          <h4>2. Faktor Pendorong & Teori Lengkap Perdagangan Internasional</h4>
+          <h4><span>✨</span> 2. Faktor Pendorong & Teori Lengkap Perdagangan Internasional</h4>
           <p>
             Mengapa negara-negara saling bertransaksi? Pendorong utamanya mencakup perbedaan kekayaan Sumber Daya Alam (SDA), iklim, variasi biaya produksi, keahlian tenaga kerja, penguasaan IPTEK, dan selera konsumen.
           </p>
@@ -416,10 +673,10 @@
             <!-- Teori 1: Merkantilisme -->
             <div class="theory-card-item">
               <div class="theory-top-meta">
-                <span class="theory-number-badge">Teori 01</span>
                 <span class="theory-era-badge era-pre">Abad 16 - 18</span>
+                <span style="font-size: 1.2rem;">🪙</span>
               </div>
-              <h5>Teori Merkantilisme</h5>
+              <h5>1. Teori Merkantilisme</h5>
               <div class="theory-tokoh">Tokoh: Jean Bodin, Thomas Mun, J.B. Colbert</div>
               <p>Mengukur kekayaan suatu negara dari seberapa banyak timbunan logam mulia (emas & perak) yang dimiliki. Negara harus memaksimalkan ekspor dan membatasi impor sekecil mungkin melalui proteksionisme ketat (<strong>Zero-Sum Game</strong>).</p>
               <div class="theory-key-point">
@@ -430,10 +687,10 @@
             <!-- Teori 2: Keunggulan Mutlak -->
             <div class="theory-card-item">
               <div class="theory-top-meta">
-                <span class="theory-number-badge">Teori 02</span>
                 <span class="theory-era-badge era-classic">Teori Klasik (1776)</span>
+                <span style="font-size: 1.2rem;">🏛️</span>
               </div>
-              <h5>Keunggulan Mutlak (Absolute Advantage)</h5>
+              <h5>2. Keunggulan Mutlak (Absolute Advantage)</h5>
               <div class="theory-tokoh">Tokoh: Adam Smith (<strong>The Wealth of Nations</strong>)</div>
               <p>Membantah merkantilisme. Perdagangan saling menguntungkan (<strong>Positive-Sum Game</strong>) jika tiap negara berspesialisasi memproduksi barang yang memiliki efisiensi mutlak lebih tinggi (biaya produksi terendah atau hasil terbanyak).</p>
               <div class="theory-key-point">
@@ -444,10 +701,10 @@
             <!-- Teori 3: Keunggulan Komparatif -->
             <div class="theory-card-item">
               <div class="theory-top-meta">
-                <span class="theory-number-badge">Teori 03</span>
                 <span class="theory-era-badge era-classic">Teori Klasik (1817)</span>
+                <span style="font-size: 1.2rem;">⚖️</span>
               </div>
-              <h5>Keunggulan Komparatif (Comparative Advantage)</h5>
+              <h5>3. Keunggulan Komparatif (Comparative Advantage)</h5>
               <div class="theory-tokoh">Tokoh: David Ricardo</div>
               <p>Meskipun suatu negara kalah mutlak di semua jenis barang dibanding mitra dagangnya, perdagangan tetap menguntungkan asalkan berspesialisasi pada barang dengan <strong>biaya peluang (opportunity cost)</strong> paling kecil.</p>
               <div class="theory-key-point">
@@ -458,10 +715,10 @@
             <!-- Teori 4: Biaya Alternatif -->
             <div class="theory-card-item">
               <div class="theory-top-meta">
-                <span class="theory-number-badge">Teori 04</span>
                 <span class="theory-era-badge era-classic">Klasik-Neoklasik (1936)</span>
+                <span style="font-size: 1.2rem;">📈</span>
               </div>
-              <h5>Teori Biaya Alternatif (Opportunity Cost)</h5>
+              <h5>4. Teori Biaya Alternatif (Opportunity Cost)</h5>
               <div class="theory-tokoh">Tokoh: Gottfried Haberler</div>
               <p>Menyempurnakan kelemahan Ricardo yang hanya berpijak pada nilai tenaga kerja (<strong>labor theory of value</strong>). Haberler menggunakan pendekatan Kurva Kemungkinan Produksi (PPF) untuk mengukur pengorbanan unit produk lain.</p>
               <div class="theory-key-point">
@@ -472,10 +729,10 @@
             <!-- Teori 5: Proporsi Faktor Heckscher-Ohlin -->
             <div class="theory-card-item">
               <div class="theory-top-meta">
-                <span class="theory-number-badge">Teori 05</span>
                 <span class="theory-era-badge era-modern">Teori Modern (1919/1933)</span>
+                <span style="font-size: 1.2rem;">👥</span>
               </div>
-              <h5>Proporsi Faktor (Heckscher-Ohlin / H-O)</h5>
+              <h5>5. Proporsi Faktor (Heckscher-Ohlin / H-O)</h5>
               <div class="theory-tokoh">Tokoh: Eli Heckscher & Bertil Ohlin</div>
               <p>Perdagangan terjadi karena perbedaan ketersediaan faktor produksi (<strong>factor endowments</strong>). Negara dengan tenaga kerja melimpah akan mengekspor barang padat karya (<strong>labor-intensive</strong>); negara berlimpah modal mengekspor barang padat modal (<strong>capital-intensive</strong>).</p>
               <div class="theory-key-point">
@@ -486,10 +743,10 @@
             <!-- Teori 6: Paradoks Leontief -->
             <div class="theory-card-item">
               <div class="theory-top-meta">
-                <span class="theory-number-badge">Teori 06</span>
                 <span class="theory-era-badge era-modern">Uji Empiris (1953)</span>
+                <span style="font-size: 1.2rem;">🔍</span>
               </div>
-              <h5>Teori Paradoks Leontief</h5>
+              <h5>6. Teori Paradoks Leontief</h5>
               <div class="theory-tokoh">Tokoh: Wassily Leontief (Peraih Nobel Ekonomi)</div>
               <p>Hasil penelitian empiris pada data ekonomi AS yang mengejutkan: AS sebagai negara paling kaya modal (<strong>capital-rich</strong>) ternyata komposisi ekspornya justru lebih padat karya dibanding barang impornya, mematahkan asumsi murni H-O.</p>
               <div class="theory-key-point">
@@ -500,10 +757,10 @@
             <!-- Teori 7: Siklus Hidup Produk -->
             <div class="theory-card-item">
               <div class="theory-top-meta">
-                <span class="theory-number-badge">Teori 07</span>
                 <span class="theory-era-badge era-modern">Teori Modern (1966)</span>
+                <span style="font-size: 1.2rem;">🔄</span>
               </div>
-              <h5>Siklus Hidup Produk (Product Life Cycle)</h5>
+              <h5>7. Siklus Hidup Produk (Product Life Cycle)</h5>
               <div class="theory-tokoh">Tokoh: Raymond Vernon</div>
               <p>Pola ekspor-impor komoditas bergeser seiring daur hidup produk melalui 3 tahap: (1) Tahap Inovasi Produk Baru di negara maju, (2) Tahap Pematangan (ekspor ke negara lain), dan (3) Tahap Standardisasi (manufaktur berpindah ke negara berkembang berupah rendah).</p>
               <div class="theory-key-point">
@@ -514,10 +771,10 @@
             <!-- Teori 8: Skala Ekonomi & New Trade Theory -->
             <div class="theory-card-item">
               <div class="theory-top-meta">
-                <span class="theory-number-badge">Teori 08</span>
                 <span class="theory-era-badge era-modern">Teori Modern (1979)</span>
+                <span style="font-size: 1.2rem;">🏭</span>
               </div>
-              <h5>Skala Ekonomi & New Trade Theory</h5>
+              <h5>8. Skala Ekonomi & New Trade Theory</h5>
               <div class="theory-tokoh">Tokoh: Paul Krugman (Peraih Nobel Ekonomi 2008)</div>
               <p>Perdagangan terjadi bukan hanya karena perbedaan komparatif, melainkan karena <strong>economies of scale</strong> (skala ekonomis produksi massal) dan keinginan konsumen menikmati keragaman variasi produk (<strong>intra-industry trade</strong> antarnegara maju).</p>
               <div class="theory-key-point">
@@ -528,17 +785,18 @@
             <!-- Teori 9: Keunggulan Kompetitif Diamond Model -->
             <div class="theory-card-item">
               <div class="theory-top-meta">
-                <span class="theory-number-badge">Teori 09</span>
                 <span class="theory-era-badge era-modern">Teori Modern (1990)</span>
+                <span style="font-size: 1.2rem;">💎</span>
               </div>
-              <h5>Keunggulan Kompetitif (Diamond Model)</h5>
+              <h5>9. Keunggulan Kompetitif (Diamond Model)</h5>
               <div class="theory-tokoh">Tokoh: Michael E. Porter (Harvard Business School)</div>
               <p>Daya saing ekspor suatu bangsa ditentukan oleh interaksi 4 pilar berlian (<strong>Diamond Model</strong>): (1) Kondisi Faktor, (2) Kondisi Permintaan Domestik, (3) Industri Pendukung Terkait, serta (4) Strategi, Struktur, dan Persaingan Perusahaan.</p>
               <div class="theory-key-point">
-                <strong>Aplikasi:</strong> Daya saing ekspor tidak statis berdasarkan warisan alam, melainkan diciptakan (created advantage) melalui inovasi dan klaster industri.
+                <strong>Aplikasi:</strong> Daya saing ekspor tidak statis berdasarkan warisan alam, melainkan diciptakan (<strong>created advantage</strong>) melalui inovasi dan klaster industri.
               </div>
             </div>
-          </div>        </div>
+          </div>
+        </div>
 
         <!-- Contoh Kasus Nyata Indonesia -->
         <div class="case-study-box">
@@ -551,7 +809,7 @@
 
         <!-- Summary Box -->
         <div class="summary-box">
-          <h5>Ringkasan Modul 1</h5>
+          <h5><span>📝</span> Ringkasan Modul 1</h5>
           <ul class="summary-list">
             <li>Perdagangan internasional adalah pertukaran komoditas dan jasa melintasi perbatasan negara yang terdiri atas ekspor dan impor.</li>
             <li>Faktor pendorong mencakup keragaman SDA, penguasaan teknologi, selera masyarakat, dan efisiensi biaya produksi.</li>
@@ -563,7 +821,10 @@
         <!-- Mini Quiz Modul 1 -->
         <div class="mini-quiz-box">
           <div class="mini-quiz-header">
-            <h5>Mini Kuis Modul 1</h5>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <h5><span>⚡</span> Mini Kuis Modul 1</h5>
+              <span class="mini-assess-tag tag-form">Asesmen Formatif</span>
+            </div>
             <span style="font-size: 0.8rem; color: var(--gold-accent);">+30 XP</span>
           </div>
           <p class="mini-quiz-prompt">
@@ -604,7 +865,7 @@
         </div>
 
         <div class="content-block">
-          <h4>1. Perdagangan Bebas vs Proteksionisme</h4>
+          <h4><span>🛡️</span> 1. Perdagangan Bebas vs Proteksionisme</h4>
           <p>
             Dalam pergaulan ekonomi dunia, terdapat dua kutub pendekatan kebijakan perdagangan:
           </p>
@@ -615,78 +876,54 @@
         </div>
 
         <div class="content-block">
-          <h4>2. Ragam Instrumen Kebijakan Perdagangan Internasional</h4>
+          <h4><span>📋</span> 2. Ragam Instrumen Kebijakan Perdagangan Internasional</h4>
           <p>Berikut adalah 8 instrumen kebijakan perdagangan yang paling sering diterapkan oleh negara-negara di dunia:</p>
           
           <div class="policy-cards-grid">
             <div class="policy-mini-card">
-              <div class="policy-card-header">
-                <span class="pol-badge badge-blue">Instrumen 1</span>
-                <span class="policy-card-icon">🏷️</span>
-              </div>
+              <span class="pol-badge badge-blue">Instrumen 1</span>
               <h5>Tarif / Bea Masuk</h5>
               <p>Pajak pembebanan atas barang impor saat melintasi kepabeanan. Menjadikan harga barang impor lebih mahal sehingga produk lokal tetap dapat bersaing.</p>
             </div>
 
             <div class="policy-mini-card">
-              <div class="policy-card-header">
-                <span class="pol-badge badge-red">Instrumen 2</span>
-                <span class="policy-card-icon">📦</span>
-              </div>
+              <span class="pol-badge badge-red">Instrumen 2</span>
               <h5>Kuota Impor</h5>
               <p>Pembatasan kuantitas fisik maksimum (volume/tonase) komoditas asing yang boleh diimpor selama masa tertentu untuk mencegah membanjirnya produk asing.</p>
             </div>
 
             <div class="policy-mini-card">
-              <div class="policy-card-header">
-                <span class="pol-badge badge-green">Instrumen 3</span>
-                <span class="policy-card-icon">💰</span>
-              </div>
+              <span class="pol-badge badge-green">Instrumen 3</span>
               <h5>Subsidi Ekspor</h5>
               <p>Bantuan finansial, insentif pajak, atau potongan bunga perbankan dari pemerintah kepada produsen lokal agar harga barang ekspornya lebih murah di pasar dunia.</p>
             </div>
 
             <div class="policy-mini-card">
-              <div class="policy-card-header">
-                <span class="pol-badge badge-red">Instrumen 4</span>
-                <span class="policy-card-icon">🚫</span>
-              </div>
+              <span class="pol-badge badge-red">Instrumen 4</span>
               <h5>Larangan Impor & Ekspor</h5>
               <p>Regulasi mutlak yang melarang masuk atau keluarnya barang tertentu demi alasan keamanan, kedaulatan, moral, kesehatan, atau perlindungan SDA mentah.</p>
             </div>
 
             <div class="policy-mini-card">
-              <div class="policy-card-header">
-                <span class="pol-badge badge-amber">Instrumen 5</span>
-                <span class="policy-card-icon">📉</span>
-              </div>
+              <span class="pol-badge badge-amber">Instrumen 5</span>
               <h5>Politik Dumping</h5>
               <p>Strategi diskriminasi harga di mana produsen menjual produk di pasar internasional dengan harga lebih rendah dibanding harga pasar dalam negerinya.</p>
             </div>
 
             <div class="policy-mini-card">
-              <div class="policy-card-header">
-                <span class="pol-badge badge-blue">Instrumen 6</span>
-                <span class="policy-card-icon">🛡️</span>
-              </div>
+              <span class="pol-badge badge-blue">Instrumen 6</span>
               <h5>Bea Masuk Anti-Dumping (BMAD)</h5>
               <p>Pungutan tambahan resmi yang sah di bawah regulasi WTO untuk memulihkan kerugian industri lokal yang diserang produk impor berharga dumping.</p>
             </div>
 
             <div class="policy-mini-card">
-              <div class="policy-card-header">
-                <span class="pol-badge badge-green">Instrumen 7</span>
-                <span class="policy-card-icon">🏆</span>
-              </div>
+              <span class="pol-badge badge-green">Instrumen 7</span>
               <h5>Premi & Insentif Ekspor</h5>
               <p>Bonus penghargaan atau hadiah khusus dari pemerintah kepada pelaku usaha yang berhasil meningkatkan volume ekspor dan mutu produk nasional.</p>
             </div>
 
             <div class="policy-mini-card">
-              <div class="policy-card-header">
-                <span class="pol-badge badge-amber">Instrumen 8</span>
-                <span class="policy-card-icon">⚖️</span>
-              </div>
+              <span class="pol-badge badge-amber">Instrumen 8</span>
               <h5>Diskriminasi Harga</h5>
               <p>Penetapan harga yang berbeda untuk satu jenis barang yang sama terhadap negara pembeli yang berlainan sesuai perjanjian bilateral.</p>
             </div>
@@ -704,7 +941,7 @@
 
         <!-- Summary Box -->
         <div class="summary-box">
-          <h5>Ringkasan Modul 2</h5>
+          <h5><span>📝</span> Ringkasan Modul 2</h5>
           <ul class="summary-list">
             <li>Kebijakan perdagangan internasional dirancang antara tujuan membuka pasar (perdagangan bebas) atau memproteksi industri lokal.</li>
             <li>Tarif bea masuk dan kuota impor mengendalikan pasokan barang luar negeri di pasar domestik.</li>
@@ -716,7 +953,10 @@
         <!-- Mini Quiz Modul 2 -->
         <div class="mini-quiz-box">
           <div class="mini-quiz-header">
-            <h5>Mini Kuis Modul 2</h5>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <h5><span>⚡</span> Mini Kuis Modul 2</h5>
+              <span class="mini-assess-tag tag-form">Asesmen Formatif</span>
+            </div>
             <span style="font-size: 0.8rem; color: var(--gold-accent);">+30 XP</span>
           </div>
           <p class="mini-quiz-prompt">
@@ -757,7 +997,7 @@
         </div>
 
         <div class="content-block">
-          <h4>1. Dua Sisi Mata Uang Kebijakan Perdagangan</h4>
+          <h4><span>⚖️</span> 1. Dua Sisi Mata Uang Kebijakan Perdagangan</h4>
           <p>
             Setiap instrumen kebijakan perdagangan internasional selalu memiliki efek timbal balik (<strong>trade-off</strong>). Keputusan yang menguntungkan salah satu pihak sering kali memberikan beban bagi pihak lainnya. Seorang pembuat kebijakan harus cermat menimbang kepentingan produsen, konsumen, dan kas negara.
           </p>
@@ -765,96 +1005,41 @@
 
         <!-- Matriks Dampak Terhadap 5 Entitas -->
         <div class="content-block">
-          <h4>2. Dampak Kebijakan Proteksi (Tarif & Kuota)</h4>
+          <h4><span>📊</span> 2. Dampak Kebijakan Proteksi (Tarif & Kuota)</h4>
           <div class="policy-cards-grid">
             <div class="policy-mini-card">
-              <div class="policy-card-header">
-                <span class="pol-badge badge-green">Pihak 1</span>
-                <span class="policy-card-icon">🏭</span>
-              </div>
-              <h5>Produsen Lokal</h5>
-              <div class="impact-split">
-                <div class="impact-item impact-pos">
-                  <span class="impact-badge-pos">✓ Positif</span>
-                  <p>Terhindar dari persaingan produk impor murah, omzet terjaga, dapat menyerap tenaga kerja lokal.</p>
-                </div>
-                <div class="impact-item impact-neg">
-                  <span class="impact-badge-neg">✕ Negatif</span>
-                  <p>Bila proteksi berlarut-larut, produsen cenderung malas berinovasi dan tidak efisien.</p>
-                </div>
-              </div>
+              <span class="pol-badge badge-green">Pihak 1: Produsen Lokal</span>
+              <h5>Dampak Positif & Negatif</h5>
+              <p><strong>Positif:</strong> Terhindar dari persaingan produk impor murah, omzet terjaga, dapat menyerap tenaga kerja lokal.<br>
+              <strong>Negatif:</strong> Bila proteksi berlarut-larut, produsen cenderung malas berinovasi dan tidak efisien.</p>
             </div>
 
             <div class="policy-mini-card">
-              <div class="policy-card-header">
-                <span class="pol-badge badge-red">Pihak 2</span>
-                <span class="policy-card-icon">🛒</span>
-              </div>
-              <h5>Konsumen Domestik</h5>
-              <div class="impact-split">
-                <div class="impact-item impact-pos">
-                  <span class="impact-badge-pos">✓ Positif</span>
-                  <p>Kepastian standar kualitas barang domestik yang terawasi dan perlindungan keamanan produk.</p>
-                </div>
-                <div class="impact-item impact-neg">
-                  <span class="impact-badge-neg">✕ Negatif</span>
-                  <p>Harus membayar harga barang lebih mahal, serta pilihan variasi produk di pasar menjadi lebih sedikit.</p>
-                </div>
-              </div>
+              <span class="pol-badge badge-red">Pihak 2: Konsumen</span>
+              <h5>Dampak Positif & Negatif</h5>
+              <p><strong>Positif:</strong> Kepastian standar kualitas barang domestik yang terawasi.<br>
+              <strong>Negatif:</strong> Harus membayar harga barang lebih mahal, serta pilihan variasi produk di pasar menjadi lebih sedikit.</p>
             </div>
 
             <div class="policy-mini-card">
-              <div class="policy-card-header">
-                <span class="pol-badge badge-blue">Pihak 3</span>
-                <span class="policy-card-icon">🏛️</span>
-              </div>
-              <h5>Pemerintah / Kas Negara</h5>
-              <div class="impact-split">
-                <div class="impact-item impact-pos">
-                  <span class="impact-badge-pos">✓ Positif</span>
-                  <p>Memperoleh pendapatan negara dari pos Bea Masuk dan Cukai serta menjaga stabilitas kurs rupiah.</p>
-                </div>
-                <div class="impact-item impact-neg">
-                  <span class="impact-badge-neg">✕ Negatif</span>
-                  <p>Berisiko mendapat gugatan sengketa dagang dari negara mitra dagang di forum WTO.</p>
-                </div>
-              </div>
+              <span class="pol-badge badge-blue">Pihak 3: Pemerintah</span>
+              <h5>Dampak Positif & Negatif</h5>
+              <p><strong>Positif:</strong> Memperoleh pendapatan negara dari pos Bea Masuk dan Cukai serta menjaga stabilitas kurs rupiah.<br>
+              <strong>Negatif:</strong> Berisiko mendapat gugatan sengketa dagang dari negara mitra dagang di forum WTO.</p>
             </div>
 
             <div class="policy-mini-card">
-              <div class="policy-card-header">
-                <span class="pol-badge badge-amber">Pihak 4</span>
-                <span class="policy-card-icon">🚢</span>
-              </div>
-              <h5>Kinerja Ekspor Nasional</h5>
-              <div class="impact-split">
-                <div class="impact-item impact-pos">
-                  <span class="impact-badge-pos">✓ Positif</span>
-                  <p>Subsidi ekspor memacu penetrasi komoditas Indonesia di pasar global dan mendongkrak devisa.</p>
-                </div>
-                <div class="impact-item impact-neg">
-                  <span class="impact-badge-neg">✕ Negatif</span>
-                  <p>Berpotensi memicu perang dagang balasan (<strong>retaliasi</strong>) tarif tinggi dari negara pengimpor.</p>
-                </div>
-              </div>
+              <span class="pol-badge badge-amber">Pihak 4: Kinerja Ekspor</span>
+              <h5>Dampak Positif & Negatif</h5>
+              <p><strong>Positif:</strong> Subsidi ekspor memacu penetrasi komoditas Indonesia di pasar global dan mendongkrak devisa.<br>
+              <strong>Negatif:</strong> Berpotensi memicu perang dagang balasan (<strong>retaliasi</strong>) dari negara pengimpor.</p>
             </div>
 
             <div class="policy-mini-card">
-              <div class="policy-card-header">
-                <span class="pol-badge badge-blue">Pihak 5</span>
-                <span class="policy-card-icon">📦</span>
-              </div>
-              <h5>Arus Impor Barang</h5>
-              <div class="impact-split">
-                <div class="impact-item impact-pos">
-                  <span class="impact-badge-pos">✓ Positif</span>
-                  <p>Impor barang modal (mesin teknologi tinggi) mempercepat industrialisasi dan efisiensi domestik.</p>
-                </div>
-                <div class="impact-item impact-neg">
-                  <span class="impact-badge-neg">✕ Negatif</span>
-                  <p>Impor barang konsumsi berlebihan menguras cadangan devisa dan mengancam industri dalam negeri.</p>
-                </div>
-              </div>
+              <span class="pol-badge badge-blue">Pihak 5: Arus Impor</span>
+              <h5>Dampak Positif & Negatif</h5>
+              <p><strong>Positif:</strong> Impor barang modal (mesin teknologi tinggi) mempercepat industrialisasi domestik.<br>
+              <strong>Negatif:</strong> Impor barang konsumsi berlebihan menguras devisa dan mengancam industri dalam negeri.</p>
             </div>
           </div>
         </div>
@@ -870,7 +1055,7 @@
 
         <!-- Summary Box -->
         <div class="summary-box">
-          <h5>Ringkasan Modul 3</h5>
+          <h5><span>📝</span> Ringkasan Modul 3</h5>
           <ul class="summary-list">
             <li>Kebijakan proteksi melindungi produsen lokal namun berisiko membebani konsumen dengan harga yang lebih tinggi.</li>
             <li>Tarif impor menghasilkan penerimaan fiskal bagi pemerintah, sementara kuota impor mengunci jumlah ketersediaan fisik.</li>
@@ -882,7 +1067,10 @@
         <!-- Mini Quiz Modul 3 -->
         <div class="mini-quiz-box">
           <div class="mini-quiz-header">
-            <h5>Mini Kuis Modul 3</h5>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <h5><span>⚡</span> Mini Kuis Modul 3</h5>
+              <span class="mini-assess-tag tag-form">Asesmen Formatif</span>
+            </div>
             <span style="font-size: 0.8rem; color: var(--gold-accent);">+30 XP</span>
           </div>
           <p class="mini-quiz-prompt">
@@ -947,7 +1135,7 @@
 
           <!-- Poin-Poin Intisari yang Dibahas dalam Video -->
           <h5 style="font-size: 1.05rem; font-weight: 800; color: var(--gold-accent); margin: 24px 0 12px; display: flex; align-items: center; gap: 8px;">
-            Poin-Poin Intisari yang Dibahas dalam Video
+            <span>📌</span> Poin-Poin Intisari yang Dibahas dalam Video
           </h5>
           <div class="video-summary-grid">
             <div class="video-point-item">
@@ -974,9 +1162,9 @@
           <!-- Catatan Pengayaan Teori yang Melengkapi Video -->
           <div style="margin-top: 24px; background: rgba(37, 99, 235, 0.15); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 12px; padding: 18px;">
             <h6 style="font-size: 0.95rem; font-weight: 800; color: #38bdf8; margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
-              Pengayaan Materi: Teori-Teori yang Melengkapi Video Ini
+              <span>💡</span> Pengayaan Materi: Teori-Teori yang Melengkapi Video Ini
             </h6>
-            <p style="font-size: 0.85rem; color: #0f0f0f; line-height: 1.6; margin: 0;">
+            <p style="font-size: 0.85rem; color: #e2e8f0; line-height: 1.6; margin: 0;">
               Video di atas memberikan pemahaman fondasi yang sangat baik. Untuk melengkapi materi kurikulum secara tuntas, website <strong>TRADE QUEST</strong> ini telah menyajikan <strong>teori-teori lanjutan yang belum tercakup di video</strong> pada <em>Modul 1</em>, seperti: <strong>Teori Proporsi Faktor Produksi (Heckscher-Ohlin)</strong>, <strong>Paradoks Leontief</strong>, <strong>Teori Siklus Hidup Produk (Raymond Vernon)</strong>, <strong>Teori Skala Ekonomi (Paul Krugman)</strong>, dan <strong>Diamond Model Keunggulan Kompetitif (Michael Porter)</strong>.
             </p>
           </div>
@@ -989,9 +1177,12 @@
          ======================================================================== -->
     <section id="view-tradelab" class="page-view">
       <div class="section-head">
-        <span class="section-tag">Simulasi Kepemimpinan</span>
+        <div class="section-tags-row">
+          <span class="section-tag">Simulasi Kepemimpinan</span>
+          <span class="assess-pill pill-formatif-solid">● Asesmen Formatif (Simulasi Kontekstual)</span>
+        </div>
         <h2 class="section-title">Trade Lab: Ruang Menteri Perdagangan</h2>
-        <p class="section-desc">Anda ditunjuk sebagai Menteri Perdagangan Republik Indonesia. Hadapi 4 krisis perdagangan nyata, tentukan kebijakan terbaik, dan amati langsung kalkulasi dampaknya!</p>
+        <p class="section-desc">Anda ditunjuk sebagai Menteri Perdagangan Republik Indonesia. Hadapi 4 krisis perdagangan nyata, tentukan kebijakan terbaik, dan amati langsung kalkulasi dampaknya! Kegiatan ini merupakan <strong>asesmen formatif</strong> untuk melatih penalaran kebijakan.</p>
       </div>
 
       <!-- Minister Desk Panel -->
@@ -1062,7 +1253,7 @@
 
         <!-- Policy Decision Options -->
         <div class="policy-options-section">
-          <h4>Pilih Tindakan Kebijakan Anda:</h4>
+          <h4><span>🗳️</span> Pilih Tindakan Kebijakan Anda:</h4>
           <div class="policy-decision-list" id="labPolicyChoices">
             <!-- Dynamically injected via JavaScript -->
           </div>
@@ -1128,7 +1319,7 @@
 
         <!-- Consequence Explanation Box -->
         <div class="consequence-box">
-          <h5>Catatan Analisis Ekonomi:</h5>
+          <h5><span>📋</span> Catatan Analisis Ekonomi:</h5>
           <p id="labConsequenceText">
             Produsen tekstil lokal terlindungi karena harga produk impor naik. Kas negara mendapat tambahan penerimaan bea masuk. Konsumen mengalami sedikit kenaikan harga pakaian impor, namun stabilitas pasar terjaga secara sehat.
           </p>
@@ -1141,47 +1332,95 @@
          ======================================================================== -->
     <section id="view-challenge" class="page-view">
       <div class="section-head">
-        <span class="section-tag">Arena Permainan</span>
+        <div class="section-tags-row">
+          <span class="section-tag">Arena Permainan Interaktif</span>
+          <span class="assess-pill pill-formatif-solid">● Asesmen Formatif (Gamifikasi)</span>
+        </div>
         <h2 class="section-title">Challenge Zone: Uji Kecakapan</h2>
-        <p class="section-desc">Pilih dan mainkan 4 jenis permainan edukatif untuk membuktikan pemahaman materimu. Dapatkan skor tinggi dan kumpulkan reward XP!</p>
+        <p class="section-desc">4 game edukasi dengan mekanik berbeda agar tidak monoton! Ada <strong>Streak Combo, Lifeline 50:50, Stopwatch Speed Match, Mode Cepat 15 Detik, dan Peti Kejutan Power-Up</strong>. Rekor terbaikmu tersimpan otomatis!</p>
+      </div>
+
+      <!-- High Score Strip -->
+      <div class="challenge-records-bar">
+        <div class="record-chip">
+          <span>🎯</span>
+          <div><small>Rekor Tebak Kebijakan</small><strong id="bestScoreTebak">0 Poin</strong></div>
+        </div>
+        <div class="record-chip">
+          <span>🧩</span>
+          <div><small>Waktu Tercepat Match</small><strong id="bestTimeMatch">-- detik</strong></div>
+        </div>
+        <div class="record-chip">
+          <span>⚡</span>
+          <div><small>Rekor True / False</small><strong id="bestScoreTF">0 Poin</strong></div>
+        </div>
+        <div class="record-chip">
+          <span>🎁</span>
+          <div><small>Peti Terbuka</small><strong id="bestMysteryCount">0 / 6 Peti</strong></div>
+        </div>
       </div>
 
       <!-- Game Switcher Tabs -->
       <div class="game-switch-tabs">
         <button class="game-tab-btn active" id="tabGame-tebak" onclick="switchChallengeGame('tebak')">
-          <span>🎯</span> Game 1: Tebak Kebijakan
+          <span>🎯</span> 1. Tebak Kebijakan
+          <small class="tab-mode-pill">Lifeline &amp; Combo</small>
         </button>
         <button class="game-tab-btn" id="tabGame-matching" onclick="switchChallengeGame('matching')">
-          <span>🧩</span> Game 2: Trade Matching
+          <span>🧩</span> 2. Trade Matching
+          <small class="tab-mode-pill">Speed Timer</small>
         </button>
         <button class="game-tab-btn" id="tabGame-tf" onclick="switchChallengeGame('tf')">
-          <span>⚖️</span> Game 3: True or False
+          <span>⚡</span> 3. True or False
+          <small class="tab-mode-pill">Rush 15 Detik</small>
         </button>
         <button class="game-tab-btn" id="tabGame-mystery" onclick="switchChallengeGame('mystery')">
-          <span>🎁</span> Game 4: Mystery Box
+          <span>🎁</span> 4. Mystery Box
+          <small class="tab-mode-pill">Kejutan Power-Up</small>
         </button>
       </div>
 
       <!-- ----------------------------------------------------------------------
-           GAME 1: Tebak Kebijakan (15 Soal Kasus Nyata)
+           GAME 1: Tebak Kebijakan (10 Soal + Streak Combo + 50:50 + Hint)
            ---------------------------------------------------------------------- -->
       <div class="game-stage-card active-game" id="stage-tebak">
         <div class="game-top-bar">
           <div>
             <h4 style="font-size: 1.25rem; font-weight: 800; color: var(--navy-dark);">Game 1: Tebak Kebijakan Dagang</h4>
-            <span style="font-size: 0.8rem; color: var(--slate-500);">10 Studi Kasus Kebijakan Perdagangan Internasional</span>
+            <span style="font-size: 0.8rem; color: var(--slate-500);">Mode Strategi • Gunakan Lifeline 50:50 &amp; Petunjuk jika ragu!</span>
           </div>
-          <div style="display: flex; gap: 10px; align-items: center;">
+          <div class="game-hud-pills">
             <span class="game-score-badge" id="g1Tracker">Soal 1 / 10</span>
-            <span class="game-score-badge"><strong id="g1ScoreDisplay">Skor: 0</strong></span>
+            <span class="game-streak-badge" id="g1StreakBadge">🔥 Streak: 0</span>
+            <span class="game-score-badge score-highlight"><strong id="g1ScoreDisplay">Skor: 0</strong></span>
           </div>
+        </div>
+
+        <!-- Mini Progress Track -->
+        <div class="game-progress-track">
+          <div class="game-progress-fill" id="g1ProgressBar" style="width: 10%;"></div>
         </div>
 
         <!-- Gameplay View -->
         <div id="g1GameplayView">
+          <!-- Lifelines Bar -->
+          <div class="lifeline-bar">
+            <span class="lifeline-label">Bantuan Strategis:</span>
+            <button class="lifeline-btn" id="btnG1Fifty" onclick="useG1FiftyFifty()">
+              <span>✂️</span> 50:50 (<span id="g1FiftyLeft">2</span>)
+            </button>
+            <button class="lifeline-btn" id="btnG1Hint" onclick="useG1Hint()">
+              <span>💡</span> Petunjuk (<span id="g1HintLeft">2</span>)
+            </button>
+            <button class="lifeline-btn lifeline-shuffle" onclick="resetGame1(true)" title="Acak urutan soal & ulangi">
+              <span>🔀</span> Acak Soal
+            </button>
+          </div>
+
           <div class="g1-question-box">
             <div class="g1-meta-tag" id="g1Tag">Studi Kasus 1</div>
             <div class="g1-question-text" id="g1QuestionText">Loading soal...</div>
+            <div class="g1-hint-box" id="g1HintBox" style="display: none;"></div>
           </div>
 
           <div class="g1-options-grid" id="g1OptionsContainer">
@@ -1199,33 +1438,45 @@
 
         <!-- Result Card -->
         <div id="g1ResultCard" style="display: none; text-align: center; padding: 24px 0;">
-          <div style="font-size: 3rem; margin-bottom: 12px;">🏆</div>
+          <div style="font-size: 3.4rem; margin-bottom: 10px;">🏆</div>
           <h4 style="font-size: 1.5rem; font-weight: 800; color: var(--navy-dark);">Permainan Selesai!</h4>
-          <p id="g1FinalDetail" style="font-size: 0.95rem; color: var(--slate-600); margin: 8px 0 18px;">Kamu berhasil menyelesaikan seluruh skenario.</p>
-          <div style="font-size: 2.2rem; font-weight: 900; color: var(--blue-primary); margin-bottom: 24px;" id="g1FinalScore">100 / 100</div>
-          <button class="btn btn-gold" onclick="resetGame1()">
-            <span>🔄</span> Main Lagi
-          </button>
+          <p id="g1FinalDetail" style="font-size: 0.95rem; color: var(--slate-600); margin: 8px 0 14px;">Kamu berhasil menyelesaikan seluruh skenario.</p>
+          <div id="g1BonusSummary" class="game-bonus-summary"></div>
+          <div style="font-size: 2.3rem; font-weight: 900; color: var(--blue-primary); margin: 14px 0 22px;" id="g1FinalScore">100 Poin</div>
+          <div style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
+            <button class="btn btn-gold" onclick="resetGame1(false)">
+              <span>🔄</span> Main Lagi
+            </button>
+            <button class="btn btn-outline-navy" onclick="resetGame1(true)">
+              <span>🔀</span> Acak &amp; Main Ulang
+            </button>
+          </div>
         </div>
       </div>
 
       <!-- ----------------------------------------------------------------------
-           GAME 2: Trade Matching (Mencocokkan 6 Istilah & Definisi)
+           GAME 2: Trade Matching (Speed Timer + Combo + Warna Pasangan)
            ---------------------------------------------------------------------- -->
       <div class="game-stage-card" id="stage-matching">
         <div class="game-top-bar">
           <div>
-            <h4 style="font-size: 1.25rem; font-weight: 800; color: var(--navy-dark);">Game 2: Trade Matching</h4>
+            <h4 style="font-size: 1.25rem; font-weight: 800; color: var(--navy-dark);">Game 2: Trade Matching (Speed Pair)</h4>
             <p style="font-size: 0.8rem; color: var(--slate-500); margin-top: 2px;">
-              Klik satu kartu di <strong>Kolom Istilah</strong>, lalu klik kartu yang cocok di <strong>Kolom Definisi</strong>!
+              Cocokkan <strong>Kolom Istilah</strong> dan <strong>Kolom Definisi</strong> secepat mungkin untuk meraih Combo &amp; Waktu Tercepat!
             </p>
           </div>
-          <div style="display: flex; gap: 10px; align-items: center;">
-            <span class="game-score-badge">Tercocokkan: <strong id="matchCounter">0 / 6</strong></span>
+          <div class="game-hud-pills">
+            <span class="game-timer-badge" id="matchTimerDisplay">⏱️ 00:00</span>
+            <span class="game-streak-badge" id="matchComboBadge">🔥 x1</span>
+            <span class="game-score-badge">Cocok: <strong id="matchCounter">0 / 6</strong></span>
             <button class="btn btn-outline-navy" style="padding: 6px 14px; font-size: 0.8rem;" onclick="initTradeMatchingGame()" title="Acak Ulang">
               <span>🔄</span> Acak
             </button>
           </div>
+        </div>
+
+        <div class="game-progress-track">
+          <div class="game-progress-fill fill-emerald-bar" id="matchProgressBar" style="width: 0%;"></div>
         </div>
 
         <!-- Matching Board Columns -->
@@ -1245,41 +1496,60 @@
         </div>
 
         <!-- Victory Banner -->
-        <div id="matchVictoryNotice" style="display: none; background: #ecfdf5; border: 1.5px solid #10b981; border-radius: 14px; padding: 20px; text-align: center; margin-top: 20px;">
-          <div style="font-size: 2.5rem; margin-bottom: 8px;">🎉</div>
-          <h5 style="font-size: 1.25rem; font-weight: 800; color: #065f46;">Luar Biasa! Semua Istilah Berhasil Dicocokkan!</h5>
-          <p style="font-size: 0.88rem; color: #047857; margin: 4px 0 16px;">Pemahaman konsep ekonomi internasionalmu sangat tajam.</p>
+        <div id="matchVictoryNotice" style="display: none; background: #ecfdf5; border: 1.5px solid #10b981; border-radius: 14px; padding: 22px; text-align: center; margin-top: 20px;">
+          <div style="font-size: 2.8rem; margin-bottom: 8px;">🎉</div>
+          <h5 style="font-size: 1.28rem; font-weight: 800; color: #065f46;">Luar Biasa! Semua 6 Pasangan Cocok!</h5>
+          <p id="matchVictoryStats" style="font-size: 0.9rem; color: #047857; margin: 6px 0 16px;">Waktu penyelesaian dan akurasimu sangat memuaskan.</p>
           <button class="btn btn-gold" onclick="initTradeMatchingGame()">
-            <span>🔄</span> Mainkan Lagi
+            <span>🔄</span> Pecahkan Rekor Lagi
           </button>
         </div>
       </div>
 
       <!-- ----------------------------------------------------------------------
-           GAME 3: True or False (15 Pernyataan Cepat)
+           GAME 3: True or False (SPEED RUSH 15s / Mode Santai + Nyawa + Streak)
            ---------------------------------------------------------------------- -->
       <div class="game-stage-card" id="stage-tf">
         <div class="game-top-bar">
           <div>
-            <h4 style="font-size: 1.25rem; font-weight: 800; color: var(--navy-dark);">Game 3: True or False (Benar atau Salah)</h4>
-            <span style="font-size: 0.8rem; color: var(--slate-500);">Tentukan apakah setiap pernyataan ekonomi berikut BENAR atau SALAH!</span>
+            <h4 style="font-size: 1.25rem; font-weight: 800; color: var(--navy-dark);">Game 3: True or False (Speed Rush)</h4>
+            <span style="font-size: 0.8rem; color: var(--slate-500);">Pilih mode bermain, jaga 3 nyawa hati, dan raih bonus kecepatan! (Keyboard: B / S)</span>
           </div>
-          <div style="display: flex; gap: 10px; align-items: center;">
-            <span class="game-score-badge" id="tfTracker">Pernyataan 1 / 10</span>
-            <span class="game-score-badge"><strong id="tfScoreDisplay">Skor: 0</strong></span>
+          <div class="game-hud-pills">
+            <span class="game-hearts-badge" id="tfHeartsDisplay">❤️❤️❤️</span>
+            <span class="game-streak-badge" id="tfStreakBadge">🔥 Streak: 0</span>
+            <span class="game-score-badge" id="tfTracker">1 / 10</span>
+            <span class="game-score-badge score-highlight"><strong id="tfScoreDisplay">Skor: 0</strong></span>
           </div>
+        </div>
+
+        <!-- Mode Selector Toggle -->
+        <div class="tf-mode-bar">
+          <button class="tf-mode-btn active" id="tfModeRush" onclick="setTFMode('rush')">
+            <span>⚡</span> Mode Cepat (15 Detik)
+          </button>
+          <button class="tf-mode-btn" id="tfModeChill" onclick="setTFMode('chill')">
+            <span>🧘</span> Mode Santai (Tanpa Timer)
+          </button>
+          <span class="tf-timer-pill" id="tfTimerPill">⏱️ 15d</span>
+        </div>
+
+        <!-- Animated Timer Bar -->
+        <div class="tf-timer-track" id="tfTimerTrack">
+          <div class="tf-timer-fill" id="tfTimerFill" style="width: 100%;"></div>
         </div>
 
         <div id="tfPlayView">
           <div class="tf-card">
+            <div class="tf-card-label" id="tfCardTag">Pernyataan Ekonomi #1</div>
             <div class="tf-statement" id="tfStatementText">"Ekspor menghasilkan devisa bagi negara pengekspor."</div>
             
             <div class="tf-buttons-row" id="tfButtonRow">
               <button class="btn-tf btn-tf-true" onclick="answerTF(true)">
-                <span>✓</span> BENAR
+                <span>✓</span> BENAR <small>(B)</small>
               </button>
               <button class="btn-tf btn-tf-false" onclick="answerTF(false)">
-                <span>✗</span> SALAH
+                <span>✗</span> SALAH <small>(S)</small>
               </button>
             </div>
 
@@ -1295,28 +1565,35 @@
 
         <!-- Result Card -->
         <div id="tfResultCard" style="display: none; text-align: center; padding: 24px 0;">
-          <div style="font-size: 3rem; margin-bottom: 10px;">🌟</div>
-          <h4 style="font-size: 1.5rem; font-weight: 800; color: var(--navy-dark);">Tantangan Benar/Salah Selesai!</h4>
+          <div style="font-size: 3.2rem; margin-bottom: 10px;" id="tfResultEmoji">🌟</div>
+          <h4 style="font-size: 1.5rem; font-weight: 800; color: var(--navy-dark);" id="tfResultTitle">Tantangan Benar/Salah Selesai!</h4>
           <p id="tfFinalDetail" style="font-size: 0.95rem; color: var(--slate-600); margin: 8px 0 18px;">Kamu telah menyelesaikan seluruh pernyataan.</p>
-          <div style="font-size: 2.2rem; font-weight: 900; color: var(--blue-primary); margin-bottom: 24px;" id="tfFinalScore">100 / 100</div>
+          <div style="font-size: 2.3rem; font-weight: 900; color: var(--blue-primary); margin-bottom: 24px;" id="tfFinalScore">100 Poin</div>
           <button class="btn btn-gold" onclick="resetTF()">
-            <span>🔄</span> Ulangi Tantangan
+            <span>🔄</span> Main Lagi
           </button>
         </div>
       </div>
 
       <!-- ----------------------------------------------------------------------
-           GAME 4: Mystery Box (8 Kotak Misteri Devisa)
+           GAME 4: Mystery Box (6 Peti Rahasia + Kejutan Power-Up & Animasi!)
            ---------------------------------------------------------------------- -->
       <div class="game-stage-card" id="stage-mystery">
         <div class="game-top-bar">
           <div>
-            <h4 style="font-size: 1.25rem; font-weight: 800; color: var(--navy-dark);">Game 4: Mystery Box (Peti Rahasia)</h4>
-            <span style="font-size: 0.8rem; color: var(--slate-500);">Buka 6 kotak misterius berisi teka-teki kasus dengan tingkat kesulitan berbeda!</span>
+            <h4 style="font-size: 1.25rem; font-weight: 800; color: var(--navy-dark);">Game 4: Mystery Box (Ekspedisi Peti Kejutan)</h4>
+            <span style="font-size: 0.8rem; color: var(--slate-500);">Setiap peti menyembunyikan teka-teki + <strong>efek kejutan berbeda</strong> (2x XP, Bonus Devisa, Tantangan Bos, dll)!</span>
           </div>
-          <button class="btn btn-outline-navy" style="padding: 6px 14px; font-size: 0.8rem;" onclick="resetMysteryBoxes()">
-            <span>🔄</span> Reset Peti
-          </button>
+          <div class="game-hud-pills">
+            <span class="game-score-badge">Terbuka: <strong id="mysteryProgressText">0 / 6</strong></span>
+            <button class="btn btn-outline-navy" style="padding: 6px 14px; font-size: 0.8rem;" onclick="resetMysteryBoxes()">
+              <span>🔀</span> Acak &amp; Reset Peti
+            </button>
+          </div>
+        </div>
+
+        <div class="game-progress-track">
+          <div class="game-progress-fill fill-gold-bar" id="mysteryProgressBar" style="width: 0%;"></div>
         </div>
 
         <!-- 6 Boxes Grid -->
@@ -1329,10 +1606,11 @@
     <!-- Modal for Mystery Box Riddle -->
     <div class="mystery-modal-backdrop" id="mysteryModalBackdrop">
       <div class="mystery-modal-content">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
           <h4 id="mysteryModalTitle" style="font-size: 1.2rem; font-weight: 800; color: var(--navy-dark);">Peti Misteri</h4>
           <button class="icon-btn" onclick="closeMysteryModal()" style="border: none; background: none; font-size: 1.2rem; color: var(--slate-500); cursor: pointer;">✕</button>
         </div>
+        <div id="mysterySurpriseBanner" class="mystery-surprise-banner">✨ Kejutan: Bonus XP Menanti!</div>
         <div id="mysteryModalDiff" style="font-size: 0.8rem; font-weight: 800; color: var(--gold-primary); text-transform: uppercase; margin-bottom: 12px;">Tingkat: Mudah • Hadiah: 50 XP</div>
         <p id="mysteryModalQ" style="font-size: 0.95rem; font-weight: 700; color: var(--slate-800); margin-bottom: 16px;">Loading teka-teki...</p>
         <div id="mysteryModalOptions">
@@ -1346,13 +1624,16 @@
     </div>
 
     <!-- ========================================================================
-         VIEW 5: FINAL MISSION (20 Soal Pilihan Ganda Evaluasi Akhir)
+         VIEW 5: FINAL MISSION (15 Soal Pilihan Ganda Evaluasi Akhir)
          ======================================================================== -->
     <section id="view-finalmission" class="page-view">
       <div class="section-head">
-        <span class="section-tag">Evaluasi Mandiri</span>
+        <div class="section-tags-row">
+          <span class="section-tag">Evaluasi Akhir Pembelajaran</span>
+          <span class="assess-pill pill-sumatif-solid">● Asesmen Sumatif (Nilai Akhir)</span>
+        </div>
         <h2 class="section-title">Final Mission: Ujian Akhir</h2>
-        <p class="section-desc">Uji ketuntasan belajarmu dengan 15 butir soal pilihan ganda berstandar kurikulum ekonomi kelas X SMA. Tuntaskan untuk meraih predikat Trader terbaik!</p>
+        <p class="section-desc">Kegiatan ini merupakan <strong>asesmen sumatif</strong> untuk mengukur ketercapaian seluruh Tujuan Pembelajaran (TP 1–TP 6). Kerjakan 15 soal pilihan ganda untuk meraih predikat Trader terbaik!</p>
       </div>
 
       <div class="exam-container">
@@ -1364,19 +1645,27 @@
             Ujian ini terdiri dari <strong>15 butir soal pilihan ganda</strong> dengan 4 opsi (A, B, C, D). Nilai akhir dihitung secara otomatis dengan rumus: <code>(Jawaban Benar / 15) &times; 100</code>.
           </p>
 
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; max-width: 440px; margin: 0 auto 28px;">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; max-width: 560px; margin: 0 auto 22px;">
             <div style="background: var(--slate-50); border: 1px solid var(--slate-200); padding: 12px; border-radius: 10px;">
-              <span style="font-size: 0.72rem; font-weight: 700; color: var(--slate-500); display: block;">JUMLAH SOAL</span>
-              <span style="font-size: 1.2rem; font-weight: 800; color: var(--navy-dark);">20 Soal</span>
+              <span style="font-size: 0.72rem; font-weight: 700; color: var(--slate-500); display: block;">JENIS ASESMEN</span>
+              <span style="font-size: 1.05rem; font-weight: 800; color: #92400e;">Sumatif</span>
             </div>
             <div style="background: var(--slate-50); border: 1px solid var(--slate-200); padding: 12px; border-radius: 10px;">
-              <span style="font-size: 0.72rem; font-weight: 700; color: var(--slate-500); display: block;">SKALA NILAI</span>
-              <span style="font-size: 1.2rem; font-weight: 800; color: var(--navy-dark);">0 - 100</span>
+              <span style="font-size: 0.72rem; font-weight: 700; color: var(--slate-500); display: block;">JUMLAH SOAL</span>
+              <span style="font-size: 1.2rem; font-weight: 800; color: var(--navy-dark);">15 Soal</span>
+            </div>
+            <div style="background: var(--slate-50); border: 1px solid var(--slate-200); padding: 12px; border-radius: 10px;">
+              <span style="font-size: 0.72rem; font-weight: 700; color: var(--slate-500); display: block;">BATAS TUNTAS</span>
+              <span style="font-size: 1.2rem; font-weight: 800; color: var(--blue-primary);">Nilai ≥ 70</span>
             </div>
             <div style="background: var(--slate-50); border: 1px solid var(--slate-200); padding: 12px; border-radius: 10px;">
               <span style="font-size: 0.72rem; font-weight: 700; color: var(--slate-500); display: block;">PEMBAHASAN</span>
               <span style="font-size: 1.2rem; font-weight: 800; color: var(--emerald-success);">Lengkap</span>
             </div>
+          </div>
+
+          <div class="sumatif-info-strip">
+            <span>ℹ️</span> <strong>Perbedaan dengan Asesmen Formatif:</strong> Nilai pada <em>Final Mission</em> menentukan ketercapaian kompetensi akhir dan predikat Trader (<em>Bronze 60–69, Silver 70–84, Gold 85–94, Master 95–100</em>).
           </div>
 
           <button class="btn btn-gold" style="font-size: 1rem; padding: 14px 32px;" onclick="startFinalExam()">
@@ -1387,7 +1676,7 @@
         <!-- Exam Active Card (1 Question Per Screen) -->
         <div class="exam-card" id="examActiveCard" style="display: none;">
           <div class="exam-nav-header">
-            <span class="q-counter-badge" id="examCounterBadge">Soal 1 dari 20</span>
+            <span class="q-counter-badge" id="examCounterBadge">Soal 1 dari 15</span>
             <span style="font-size: 0.8rem; font-weight: 700; color: var(--slate-500);">Klik nomor untuk berpindah soal secara cepat</span>
           </div>
 
@@ -1455,7 +1744,7 @@
           <!-- Detailed Review List for All 15 Questions -->
           <div class="exam-review-container">
             <h4 style="font-size: 1.25rem; font-weight: 800; color: var(--navy-dark); margin-bottom: 16px;">
-              Pembahasan Lengkap Seluruh Soal
+              Pembahasan Lengkap (15 Soal)
             </h4>
             <div id="examReviewList">
               <!-- Injected via JS -->
@@ -1491,6 +1780,20 @@
         </div>
       </div>
 
+      <!-- Ringkasan Status Asesmen Formatif vs Sumatif -->
+      <div class="ach-assess-summary">
+        <div class="ach-assess-box ach-form">
+          <span class="assess-pill pill-formatif">● Asesmen Formatif</span>
+          <h4>Progres Latihan &amp; Umpan Balik</h4>
+          <p id="achFormatifSummary">Modul: 0/3 • Simulasi Lab: 0/4 • Game Selesai: 0/4</p>
+        </div>
+        <div class="ach-assess-box ach-sum">
+          <span class="assess-pill pill-sumatif">● Asesmen Sumatif</span>
+          <h4>Nilai Evaluasi Akhir (Final Mission)</h4>
+          <p id="achSumatifSummary">Belum dikerjakan — Target KKTP: ≥ 70</p>
+        </div>
+      </div>
+
       <!-- 10 Badges Grid Showcase -->
       <div class="badges-section-title">
         <span>10 Badge Kehormatan Trader</span>
@@ -1504,7 +1807,7 @@
       <!-- Reset Progress Danger Zone -->
       <div class="danger-zone-box">
         <div class="danger-info">
-          <h5>Atur Ulang (Reset) Seluruh Progres</h5>
+          <h5><span>⚠️</span> Atur Ulang (Reset) Seluruh Progres</h5>
           <p>Jika Anda ingin mengulang seluruh perjalanan belajar dari awal, gunakan tombol reset di samping.</p>
         </div>
         <button class="btn btn-danger" onclick="openModal('resetModal')">
@@ -1525,67 +1828,73 @@
 
       <div class="teacher-profile-card">
         <div class="teacher-grid">
-
-          <!-- Kolom Foto & Avatar -->
+          <!-- Kolom Foto & Status -->
           <div class="teacher-photo-col">
-            <div class="teacher-avatar-frame">
-              <div class="teacher-avatar-inner">
-                <img src="profile.jpeg" alt="Foto Profil Akfini Gina Afafa" class="teacher-profile-img">
+            <div class="teacher-avatar-frame undiksha-profile-frame">
+              <div class="teacher-avatar-inner undiksha-profile-inner">
+                <img
+                  src="https://upload.wikimedia.org/wikipedia/commons/0/09/Logo_undiksha.png"
+                  alt="Logo Resmi Universitas Pendidikan Ganesha (UNDIKSHA)"
+                  class="undiksha-logo-img undiksha-profile-logo"
+                  onerror="handleUndikshaLogoError(this)"
+                >
               </div>
               <div class="teacher-verified-badge" title="Penyusun Terverifikasi">✓</div>
             </div>
             <span class="undiksha-pill">
-              <span>🏛️</span> UNDIKSHA
+              <span>🏛️</span> UNDIKSHA Singaraja
             </span>
-            <span style="font-size: 0.75rem; color: var(--slate-500); font-weight: 600; text-align: center; line-height: 1.4;">Mahasiswi<br>Pendidikan Ekonomi</span>
+            <span style="font-size: 0.76rem; color: var(--slate-500); margin-top: 6px; font-weight: 600;">
+              Universitas Pendidikan Ganesha
+            </span>
           </div>
 
           <!-- Kolom Informasi Lengkap -->
           <div class="teacher-info-col">
-            <div style="display: inline-block; background: #fef9c3; color: #78350f; font-size: 0.7rem; font-weight: 800; padding: 3px 10px; border-radius: 9999px; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; border: 1px solid #fde68a;">
+            <div style="display: inline-block; background: var(--gold-light); color: #78350f; font-size: 0.72rem; font-weight: 800; padding: 3px 10px; border-radius: 9999px; text-transform: uppercase; margin-bottom: 6px;">
               Pengembang Media Pembelajaran
             </div>
             <h3>Akfini Gina Afafa</h3>
-            <div class="teacher-role-sub">Universitas Pendidikan Ganesha &bull; Pendidikan Ekonomi</div>
-
+            <div class="teacher-role-sub">Universitas Pendidikan Ganesha • Pendidikan Ekonomi</div>
+            
             <p class="teacher-bio-p">
-              Media Pembelajaran Interaktif (MPI) bernama <strong>TRADE QUEST: Misi Menjelajahi Dunia Perdagangan</strong> ini dirancang sebagai media pembelajaran inovatif untuk mata pelajaran <strong>Ekonomi Kelas X SMA</strong> pada materi <em>Perdagangan Internasional</em>. Menggabungkan konten visual modern, video kontekstual, simulasi kebijakan, dan gamifikasi 10 badge untuk menciptakan pengalaman belajar yang bermakna dan menyenangkan.
+              Media Pembelajaran Interaktif (MPI) bertajuk <strong>TRADE QUEST: Misi Menjelajahi Dunia Perdagangan</strong> ini dirancang dan dikembangkan secara khusus sebagai media pembelajaran inovatif untuk mata pelajaran <strong>Ekonomi Kelas X SMA</strong> pada materi <em>Perdagangan Internasional</em>. Menggabungkan konsep visual modern, video YouTube kontekstual, simulasi kebijakan riil sebagai Menteri Perdagangan, serta gamifikasi 10 badge untuk menciptakan pengalaman belajar mandiri yang bermakna, aplikatif, dan menyenangkan.
             </p>
 
-            <!-- Tabel Identitas -->
+            <!-- Tabel Identitas Guru / Pengembang -->
             <div class="teacher-identity-table">
               <div class="id-card-cell">
-                <span class="id-label">Nama Lengkap</span>
+                <span class="id-label">NAMA LENGKAP</span>
                 <span class="id-val">Akfini Gina Afafa</span>
               </div>
               <div class="id-card-cell">
-                <span class="id-label">NIM</span>
+                <span class="id-label">NOMOR INDUK MAHASISWA (NIM)</span>
                 <span class="id-val">2417011083</span>
               </div>
               <div class="id-card-cell">
-                <span class="id-label">Perguruan Tinggi</span>
+                <span class="id-label">PERGURUAN TINGGI / INSTANSI</span>
                 <span class="id-val">Universitas Pendidikan Ganesha</span>
               </div>
               <div class="id-card-cell">
-                <span class="id-label">Program Studi</span>
+                <span class="id-label">PROGRAM STUDI</span>
                 <span class="id-val">Pendidikan Ekonomi</span>
               </div>
               <div class="id-card-cell">
-                <span class="id-label">Jurusan</span>
+                <span class="id-label">JURUSAN</span>
                 <span class="id-val">Ekonomi dan Akuntansi</span>
               </div>
               <div class="id-card-cell">
-                <span class="id-label">Mata Pelajaran</span>
+                <span class="id-label">MATA PELAJARAN / MATERI</span>
                 <span class="id-val">Ekonomi SMA / Perdagangan Internasional</span>
               </div>
             </div>
 
-            <!-- Kutipan Motivasi -->
+            <!-- Kutipan Motivasi Pendidik -->
             <div class="quote-educator-box">
-              &ldquo;Memahami dinamika perdagangan internasional bukan sekadar menghafal angka neraca ekspor-impor, melainkan melatih nalar kritis generasi muda tentang bagaimana suatu bangsa mampu berdaulat, berkolaborasi secara adil, dan menghadirkan nilai tambah bagi kesejahteraan masyarakat dunia.&rdquo;
+              &ldquo;Memahami dinamika perdagangan internasional bukan sekadar menghafal angka neraca ekspor dan impor, melainkan melatih nalar kritis generasi muda tentang bagaimana suatu bangsa mampu berdaulat, berkolaborasi secara adil, dan menghadirkan nilai tambah bagi kesejahteraan masyarakat dunia.&rdquo;
             </div>
 
-            <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px;">
+            <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px;">
               <button class="btn btn-gold" onclick="navigateTo('explore')">
                 <span>📖</span> Mulai Belajar Bersama
               </button>
@@ -1594,7 +1903,6 @@
               </button>
             </div>
           </div>
-
         </div>
       </div>
     </section>
@@ -1619,10 +1927,13 @@
   </div>
 
   <!-- Global Toast Notification -->
-  <div class="toast-wrap" id="toastNotification">
-    <span id="toastIcon">✨</span>
-    <span id="toastMessage">Selamat datang di TRADE QUEST!</span>
+  <div class="toast-notice" id="globalToast">
+    <span>✨</span>
+    <span>Selamat datang di TRADE QUEST!</span>
   </div>
+
+  <!-- Confetti Burst Layer (Game Rewards) -->
+  <div id="confettiContainer" class="confetti-container" aria-hidden="true"></div>
 
   <!-- ==========================================================================
        FOOTER
@@ -1630,8 +1941,15 @@
   <footer class="main-footer">
     <div class="container footer-content">
       <div class="footer-brand">
-        <span>🚢</span>
-        <span>TRADE QUEST &copy; 2026 • Oleh: <strong>Akfini Gina Afafa</strong> (UNDIKSHA) • Ekonomi SMA Kelas X</span>
+        <div class="footer-undiksha-wrap">
+          <img
+            src="https://upload.wikimedia.org/wikipedia/commons/0/09/Logo_undiksha.png"
+            alt="Logo Undiksha"
+            class="undiksha-logo-img"
+            onerror="handleUndikshaLogoError(this)"
+          >
+        </div>
+        <span>TRADE QUEST &copy; 2026 • Oleh: <strong>Akfini Gina Afafa</strong> (UNDIKSHA) • Ekonomi SMA</span>
       </div>
       <div class="footer-links">
         <a href="#home" onclick="navigateTo('home')">Beranda</a>
@@ -1646,7 +1964,6 @@
   </footer>
 
   <!-- Script JavaScript Murni -->
-  <script src="questions.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
